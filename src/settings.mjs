@@ -1,3 +1,4 @@
+import { PERSONAL, personalArgs, allowedSetting } from "./personal-policy.mjs";
 import { parseArgument } from "./config.mjs";
 import { parseCustomName, parseIds } from "./custom.mjs";
 import { Storage } from "./deps.mjs";
@@ -7,7 +8,7 @@ import { Storage } from "./deps.mjs";
  * 面板里保存过的项优先于模块参数；没保存过的项仍然用模块参数。
  * 不同脚本之间要共享数据，必须用同一个显式键名（Surge 的限制），和 src/state.mjs 一样。
  */
-const KEY = "SiriLLMSettings";
+const KEY = PERSONAL ? "SiriLLMPersonalSettings" : "SiriLLMSettings";
 
 /**
  * 读出面板里保存的设置。
@@ -23,7 +24,7 @@ export function readSettings() {
  * 当前生效的参数：模块参数，再用面板里保存的设置盖在上面。所有脚本都从这里取配置。
  * @returns {Record<string, string>} 交给 resolveConfig 的参数
  */
-export const loadArgs = () => ({ ...parseArgument(globalThis.$argument), ...readSettings() });
+export const loadArgs = () => personalArgs({ ...parseArgument(globalThis.$argument), ...readSettings() });
 
 /**
  * 保存设置（调用前要先用 normalizeValues 校验）。
@@ -31,7 +32,7 @@ export const loadArgs = () => ({ ...parseArgument(globalThis.$argument), ...read
  * @returns {Record<string, string>} 保存后的全部设置
  */
 export function saveSettings({ set = {}, remove = [] } = {}) {
-	const next = { ...readSettings(), ...set };
+	const next = Object.fromEntries(Object.entries({ ...readSettings(), ...set }).filter(([key]) => allowedSetting(key)));
 	for (const name of remove) delete next[name];
 	pruneCustom(next);
 	if (Object.keys(next).length > 0) Storage.setItem(KEY, next);

@@ -1,3 +1,4 @@
+import { PERSONAL, guardRequest } from "./personal-policy.mjs";
 import { $app } from "@nsnanocat/util/lib/app.mjs";
 import { Storage as BaseStorage } from "@nsnanocat/util/polyfill/Storage.mjs";
 import { fetch as baseFetch } from "@nsnanocat/util/polyfill/fetch.mjs";
@@ -29,6 +30,7 @@ export class Storage extends BaseStorage {
 
 /** util 的 fetch；Quantumult X 要字节（binary-mode）时它会丢掉 bodyBytes，这里直接调 $task.fetch 取 */
 export function fetch(request) {
+	if (PERSONAL) return Promise.resolve().then(() => baseFetch(guardRequest(request)));
 	if ($app !== "Quantumult X" || !request["binary-mode"]) return baseFetch(request);
 	const { url, method = "GET", headers, policy, timeout = 5 } = request;
 	return Promise.race([

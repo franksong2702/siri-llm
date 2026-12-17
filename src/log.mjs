@@ -1,3 +1,4 @@
+import { PERSONAL } from "./personal-policy.mjs";
 import { $app, Console, done } from "./deps.mjs";
 import { forward } from "./forward.mjs";
 
@@ -11,7 +12,7 @@ const RANK = { OFF: 0, ERROR: 1, WARN: 2, INFO: 3, DEBUG: 4, ALL: 5 };
  * @param {unknown[]} parts 日志内容
  */
 const write = (level, parts) => {
-	if (RANK[Console.logLevel] >= RANK[level]) Console.log(`[${level}]`, ...parts);
+	if (!PERSONAL && RANK[Console.logLevel] >= RANK[level]) Console.log(`[${level}]`, ...parts);
 };
 
 /** 不带 emoji 的日志函数，等级由模块参数 LogLevel 决定 */
@@ -27,7 +28,8 @@ export const log = {
  * @param {string|undefined} level OFF / ERROR / WARN / INFO / DEBUG / ALL
  */
 export function setLogLevel(level) {
-	if (level) Console.logLevel = level;
+	if (PERSONAL) Console.logLevel = "OFF";
+	else if (level) Console.logLevel = level;
 }
 
 /** Surge 面板的 style 在 Stash 磁贴上对应的底色和图标 */

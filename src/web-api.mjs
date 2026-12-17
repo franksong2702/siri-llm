@@ -1,3 +1,4 @@
+import { PERSONAL, allowedSetting, personalArgs } from "./personal-policy.mjs";
 import { describeAccount } from "./account.mjs";
 import { ARGUMENTS } from "./arguments.mjs";
 import { cachedBalance, getBalance, supportsBalance } from "./balance.mjs";
@@ -17,6 +18,7 @@ import { isSettingName, normalizeValues } from "./settings-rules.mjs";
 import { readState, recordTest, resetStats } from "./state.mjs";
 import { testModel } from "./test-model.mjs";
 import { DEFAULT_VISION_PROMPT } from "./vision.mjs";
+import { clearPersonalSessions } from "./session.mjs";
 
 /**
  * 设置面板的后端接口。每个操作是一个函数：收到一份 JSON，返回一份 JSON。
@@ -57,7 +59,7 @@ const SECRET_NAMES = new Set(Object.values(PROVIDERS).map(({ arg }) => `${arg}Ke
  * @returns {{id:string,label:string,arg:string,model:string,relay:boolean,balance:boolean,image:{model:string}|null}[]} 服务商
  */
 const describeProviders = () =>
-	Object.entries(PROVIDERS).map(([id, { label, arg, model, image }]) => ({ id, label, arg, model, relay: id === "relay", balance: supportsBalance({ provider: id }), image: image ? { model: image.model } : null }));
+	Object.entries(PROVIDERS).filter(([id]) => !PERSONAL || id === "openai").map(([id, { label, arg, model, image }]) => ({ id, label, arg, model, ...(PERSONAL && { format: "responses" }), relay: id === "relay", balance: supportsBalance({ provider: id }), image: image ? { model: image.model } : null }));
 
 /**
  * 把配置的结果整理成给前端看的一小段（不含密钥）。
@@ -137,11 +139,11 @@ export function buildView() {
 		saved: Object.keys(readSettings()),
 		providers: describeProviders(),
 		builtin: { plain: defaultSystemPrompt(false), draw: defaultSystemPrompt(true), compose: DEFAULT_COMPOSE_PROMPT, vision: DEFAULT_VISION_PROMPT },
-		limits: { timeout: TIMEOUT, custom: MAX_CUSTOM },
+		limits: { timeout: TIMEOUT, custom: PERSONAL ? 0 : MAX_CUSTOM },
 		defaults: { userAgent: USER_AGENT },
 		formats: FORMATS,
 		customFields: CUSTOM_FIELDS,
-		templates: TEMPLATES,
+		templates: PERSONAL ? [] : TEMPLATES,
 		features,
 		stats,
 		history: records.map(describeEntry),
@@ -165,7 +167,8 @@ export function buildView() {
 function draftArgs(values) {
 	const { values: clean, errors } = normalizeValues(values ?? {});
 	if (errors.length > 0) throw new ApiError(errors.map(item => item.error).join("\n"));
-	return { ...loadArgs(), ...clean };
+	if (Object.keys(clean).some(key => !allowedSetting(key))) throw new ApiError("Setting unavailable in personal build");
+	return personalArgs({ ...loadArgs(), ...clean });
 }
 
 /**
@@ -196,7 +199,8 @@ function withPlaceholderModels(args) {
 function save({ set = {}, remove = [] }) {
 	const { values, errors } = normalizeValues(set);
 	if (errors.length > 0) throw new ApiError(errors.map(item => item.error).join("\n"));
-	if (!Array.isArray(remove) || remove.some(name => !isSettingName(name))) throw new ApiError("要恢复的设置项不对。");
+	if (Object.keys(values).some(key => !allowedSetting(key))) throw new ApiError("Setting unavailable in personal build");
+	if (!Array.isArray(remove) || remove.some(name => !isSettingName(name) || !allowedSetting(name))) throw new ApiError("要恢复的设置项不对。");
 	saveSettings({ set: values, remove });
 	return buildView();
 }
@@ -290,6 +294,7 @@ const ACTIONS = {
 	/** 清除累计次数、最近一次请求和测试结果 */
 	"clear-stats": () => {
 		resetStats();
+		if (PERSONAL) clearPersonalSessions();
 		return buildView();
 	},
 };

@@ -1,3 +1,4 @@
+import { PERSONAL, personalArgs } from "./personal-policy.mjs";
 import { DEFAULT_COMPOSE_PROMPT } from "./compose.mjs";
 import { customProviderId, parseProviderId, readCustom, resolveCustom } from "./custom.mjs";
 import { DEFAULT_VISION_PROMPT } from "./vision.mjs";
@@ -159,7 +160,7 @@ function resolveCustomImage(args, id) {
  * @param {Record<string, string>} args 参数
  * @returns {ReturnType<typeof resolveImage>} null 表示没开画图（resolveConfig(args).image 在联网搜索打开时也是 null，这里不管联网）
  */
-export const resolveImageConfig = args => resolveImage(args);
+export const resolveImageConfig = args => resolveImage(personalArgs(args));
 
 /**
  * 内置服务商的地址、格式、模型和密钥。
@@ -172,10 +173,10 @@ function resolveBuiltin(name, text) {
 	const model = text(`${preset.arg}Model`) || preset.model;
 	const key = text(`${preset.arg}Key`).replace(/^Bearer\s+/i, "");
 	const failed = error => ({ ok: false, error, provider: name, label: preset.label, model });
-	const body = preset.body?.(model) ?? {};
+	const body = PERSONAL && name === "openai" ? {} : (preset.body?.(model) ?? {});
 
 	let baseURL = preset.baseURL;
-	let format = preset.format;
+	let format = PERSONAL && name === "openai" ? "responses" : preset.format;
 	if (name === "relay") {
 		baseURL = normalizeRelayURL(text("RelayURL"));
 		if (!baseURL) return failed("中转地址（RelayURL）没填，或不是以 http:// 或 https:// 开头。");
@@ -210,6 +211,7 @@ function resolveBuiltin(name, text) {
  *   失败时 { ok: false, error, provider?, label?, model? }（面板和 Siri 里直接显示 error）
  */
 export function resolveConfig(args) {
+	args = personalArgs(args);
 	const text = key => args[key] ?? "";
 	const name = resolveProviderName(text("Provider") || DEFAULT_PROVIDER);
 	if (!name) return { ok: false, error: `Provider 填得不对（${text("Provider")}）。可以填：${Object.keys(PROVIDERS).join("、")}` };

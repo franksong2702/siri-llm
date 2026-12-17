@@ -1,3 +1,4 @@
+import { PERSONAL, safeError } from "./personal-policy.mjs";
 import { secondsLeft } from "./budget.mjs";
 import { BLANK_REFINEMENTS, composeSystem, splitCompose } from "./compose.mjs";
 import { resolveConfig } from "./config.mjs";
@@ -20,7 +21,7 @@ const FALLBACK_SITE = "https://m.qianwen.com/";
 /** 总共允许的时间用掉大半之后，剩下不足这么多秒就不再发起新的请求（画图、重试），直接说明原因 */
 const MIN_SECONDS = 5;
 
-const reasonOf = error => error?.message ?? String(error);
+const reasonOf = error => safeError(error);
 /** 把几行字拼成一段，空的行去掉 */
 const lines = (...parts) => parts.filter(Boolean).join("\n");
 /** 请求失败时显示给用户的回答（显示在 Siri 的回答里，或写作工具的正文里）。hint 是原因后面补充的一行建议 */
@@ -221,6 +222,7 @@ export async function run() {
 		setLogLevel(args.LogLevel);
 		const request = readRequest(globalThis.$request?.body, globalThis.$request?.headers);
 		if (!request) {
+			if (PERSONAL) return finish({ response: { status: 400, headers: { "Content-Type": "text/plain" }, body: "Unsupported Siri request; not forwarded" } });
 			log.warn("请求体不是预期的 Siri 格式，已原样放行");
 			notifyPassThrough("请求格式看不懂，已交给千问", lines("这条请求不是预期的 Siri 对话，没有用你的模型。", "把日志等级调到 DEBUG 再问一次，日志里会有请求的结构。"));
 			return finish({});
@@ -252,6 +254,7 @@ export async function run() {
 	} catch (error) {
 		log.error(reasonOf(error));
 		// 已经交出响应之后才出的错，请求并没有放行，不用通知
+		if (PERSONAL) return finish({ response: { status: 502, headers: { "Content-Type": "text/plain" }, body: "Personal Siri request failed; not forwarded" } });
 		if (!finished) notifyPassThrough("脚本出错，请求已交给千问", lines(`原因：${safeReason(error)}`, `详细情况看 ${APP} 的日志。`));
 		finish({});
 	}

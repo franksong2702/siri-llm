@@ -1,11 +1,13 @@
+import { PERSONAL, SESSION_MS } from "./personal-policy.mjs";
 import { Storage } from "./deps.mjs";
 import { log } from "./log.mjs";
 import { IMAGE_GONE } from "./siri.mjs";
 
 /** 追问的请求里只有新的一句话，前文要自己记：回答之后把对话存下来，追问时按会话号取回 */
-const KEY = "SiriLLMSessions";
+const KEY = PERSONAL ? "SiriLLMPersonalSessions" : "SiriLLMSessions";
+export function clearPersonalSessions() { if (PERSONAL) Storage.removeItem(KEY); }
 /** 一段对话隔多久没有后续就忘掉（千问自己的会话十分钟过期，这里放宽一些） */
-export const KEEP_MS = 60 * 60 * 1000;
+export const KEEP_MS = PERSONAL ? SESSION_MS : 60 * 60 * 1000;
 /** 最多记几段对话；每段最多几条消息、几个字（存储是整块读写，不能让它一直长） */
 export const KEEP_SESSIONS = 6;
 export const KEEP_MESSAGES = 24;
@@ -55,6 +57,12 @@ function save(entries) {
  * @returns {{role:string,parts:object[]}[]} 前文；没存过或已过期时是空数组
  */
 export function recallConversation(id, now = Date.now()) {
+	const entries = Object.entries(readSessions());
+	if (PERSONAL) {
+		const live = entries.filter(([, entry]) => now - entry?.t >= 0 && now - entry?.t < KEEP_MS && Array.isArray(entry.messages));
+		if (live.length !== entries.length) save(live);
+		return live.find(([key]) => key === id)?.[1].messages ?? [];
+	}
 	const entry = readSessions()[id];
 	return Array.isArray(entry?.messages) && now - entry.t < KEEP_MS ? entry.messages : [];
 }

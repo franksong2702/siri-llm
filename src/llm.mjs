@@ -1,3 +1,4 @@
+import { PERSONAL, safeError } from "./personal-policy.mjs";
 import { USER_AGENT } from "./constants.mjs";
 import { fetch, wait } from "./deps.mjs";
 import { headerOf } from "./headers.mjs";
@@ -39,7 +40,7 @@ export const imageRejected = error => error instanceof UpstreamError && [400, 41
  * @param {unknown} error 捕获到的错误
  * @returns {string} 错误说明
  */
-export const failureText = error => (typeof error === "string" ? error : (error?.message ?? String(error)));
+export const failureText = error => safeError(error);
 
 /** 连接被对方断开一类的瞬时错误（不含超时）：多半是复用了已经失效的空闲连接，重发一次就能通 */
 const DROPPED = /\bEOF\b|connection reset|broken pipe|socket hang up|stream closed|unexpected end/i;
@@ -230,6 +231,7 @@ export function buildRequest(cfg, system, messages, { maxTokens = cfg.maxTokens,
  * @returns {string} 错误信息（最多 200 字）
  */
 export function errorMessage(body) {
+	if (PERSONAL) return "Upstream error (response omitted for privacy)";
 	let message = body.trim();
 	try {
 		const json = JSON.parse(body);

@@ -1,10 +1,11 @@
+import { PERSONAL } from "./personal-policy.mjs";
 import { Storage } from "./deps.mjs";
 import { APP } from "./platform.mjs";
 
 /** 持久化键名：请求脚本写入，面板脚本读取（Surge 里不同脚本共享数据必须用同一个显式键名） */
-const KEY = "SiriLLM";
+const KEY = PERSONAL ? "SiriLLMPersonalState" : "SiriLLM";
 /** 图片存在 SiriLLMImage_<id>，值是 { mime, b64 }；大图拆成几块，后面的块存在 SiriLLMImage_<id>_<序号>，值是 { b64 } */
-const IMAGE_PREFIX = "SiriLLMImage_";
+const IMAGE_PREFIX = PERSONAL ? "SiriLLMPersonalImage_" : "SiriLLMImage_";
 /** 每块 b64 的字符数（4 的倍数）。Surge 单个存储值最大 4MB，留足余量 */
 export const CHUNK_CHARS = 3_000_000;
 /** 一张图最多拆几块 */
@@ -46,7 +47,7 @@ const pushHistory = (history, entry) => [entry, ...(Array.isArray(history) ? his
  */
 export function recordRequest(result) {
 	const state = readState();
-	const entry = { ...result, t: Date.now(), error: result.error?.slice(0, 200) };
+	const entry = { ...result, t: Date.now(), error: PERSONAL && result.error ? "Request failed" : result.error?.slice(0, 200) };
 	patchState({
 		ok: (state.ok ?? 0) + (result.ok ? 1 : 0),
 		fail: (state.fail ?? 0) + (result.ok ? 0 : 1),
@@ -69,7 +70,7 @@ export function recordPass(feature) {
  * @param {{ok:boolean,ms:number,provider?:string,model?:string,error?:string}} result 测试结果
  */
 export function recordTest({ ok, ms, provider, model, error }) {
-	patchState({ test: { ok, ms, provider, model, t: Date.now(), error: error?.slice(0, 200) } });
+	patchState({ test: { ok, ms, provider, model, t: Date.now(), error: PERSONAL && error ? "Request failed" : error?.slice(0, 200) } });
 }
 
 /** 清除累计次数、放行次数、请求记录、最近一次请求和测试结果（余额缓存和已生成的图片不动） */

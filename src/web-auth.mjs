@@ -1,3 +1,4 @@
+import { PERSONAL } from "./personal-policy.mjs";
 import { Storage } from "./deps.mjs";
 
 /**
@@ -6,9 +7,9 @@ import { Storage } from "./deps.mjs";
  * 令牌只出现在跳转后的面板地址和面板页面里，别的网页拿不到。
  * 链接超过两小时没人用就失效，要重新从设置里点一次「反馈与申诉」。
  */
-const KEY = "SiriLLMPanelToken";
+const KEY = PERSONAL ? "SiriLLMPersonalPanelToken" : "SiriLLMPanelToken";
 /** 令牌多久没用就失效（毫秒） */
-export const TOKEN_TTL = 2 * 60 * 60 * 1000;
+export const TOKEN_TTL = (PERSONAL ? 10 : 120) * 60 * 1000;
 
 /**
  * 生成随机令牌（十六进制）。优先用系统的安全随机数；环境里没有时退回 Math.random。
@@ -19,6 +20,7 @@ export const TOKEN_TTL = 2 * 60 * 60 * 1000;
 export function randomToken(bytes = 16, source = globalThis.crypto) {
 	const data = new Uint8Array(bytes);
 	if (typeof source?.getRandomValues === "function") source.getRandomValues(data);
+	else if (PERSONAL) throw new Error("Secure randomness unavailable");
 	else for (let i = 0; i < bytes; i++) data[i] = Math.floor(Math.random() * 256);
 	return Array.from(data, byte => byte.toString(16).padStart(2, "0")).join("");
 }
@@ -51,12 +53,12 @@ const isLive = (saved, now) => Boolean(saved && typeof saved === "object" && typ
  */
 export function issueToken(now = Date.now()) {
 	const saved = Storage.getItem(KEY, null);
-	if (isLive(saved, now)) {
+	if (!PERSONAL && isLive(saved, now)) {
 		Storage.setItem(KEY, { token: saved.token, t: now });
 		return saved.token;
 	}
 	const token = randomToken();
-	Storage.setItem(KEY, { token, t: now });
+	if (Storage.setItem(KEY, { token, t: now }) === false) throw new Error("Token storage unavailable");
 	return token;
 }
 
@@ -69,6 +71,6 @@ export function issueToken(now = Date.now()) {
 export function checkToken(candidate, now = Date.now()) {
 	const saved = Storage.getItem(KEY, null);
 	if (typeof candidate !== "string" || !isLive(saved, now) || !sameText(candidate, saved.token)) return false;
-	Storage.setItem(KEY, { token: saved.token, t: now });
+	if (!PERSONAL) Storage.setItem(KEY, { token: saved.token, t: now });
 	return true;
 }

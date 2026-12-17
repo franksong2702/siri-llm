@@ -1,3 +1,4 @@
+import { PERSONAL, PANEL_ORIGIN, personalPanelRequest } from "./personal-policy.mjs";
 import { ENTRY_PATH, OAUTH_HOST, PANEL_PATH } from "./constants.mjs";
 import { complete, log, setLogLevel } from "./log.mjs";
 import { headerOf } from "./headers.mjs";
@@ -18,10 +19,12 @@ const reasonOf = error => error?.message ?? String(error);
  * @returns {{kind:"entry"|"page"|"api"|"missing",token?:string,action?:string}} entry 是「反馈与申诉」页面；page 是面板页面（token 是地址里带的令牌）；api 是面板接口（action 是操作名）
  */
 export function route(url) {
+	if (PERSONAL && !url.startsWith(PANEL_ORIGIN + "/") && !url.startsWith(`https://${OAUTH_HOST}${ENTRY_PATH}`)) return { kind: "missing" };
 	const match = /^https:\/\/[^/?#]+(\/[^?#]*)(?:\?([^#]*))?/.exec(url);
 	if (!match) return { kind: "missing" };
 	const [, path, query = ""] = match;
-	if (path === ENTRY_PATH) return { kind: "entry" };
+	if (path === ENTRY_PATH && (!PERSONAL || url.startsWith(`https://${OAUTH_HOST}/`))) return { kind: "entry" };
+	if (PERSONAL && !url.startsWith(PANEL_ORIGIN + "/")) return { kind: "missing" };
 	if (path === PANEL_PATH) return { kind: "page", token: /(?:^|&)t=([0-9a-f]+)(?:&|$)/.exec(query)?.[1] ?? "" };
 	if (path.startsWith(`${PANEL_PATH}api/`)) return { kind: "api", action: path.slice(PANEL_PATH.length + 4) };
 	return { kind: "missing" };
@@ -35,7 +38,7 @@ const newNonce = () => randomToken(16);
 
 // 在 iOS 设置里点「反馈与申诉」：直接跳到带令牌的面板地址（不缓存，旧令牌不会被浏览器记住）
 function entry() {
-	const url = `https://${OAUTH_HOST}${PANEL_PATH}?t=${issueToken()}`;
+	const url = `${PERSONAL ? PANEL_ORIGIN : `https://${OAUTH_HOST}`}${PANEL_PATH}?t=${issueToken()}`;
 	log.info("已跳转到设置面板");
 	return respond(302, { Location: url, "Cache-Control": "no-store" }, "");
 }
@@ -62,6 +65,7 @@ function panel(token) {
  */
 async function api(request, action) {
 	if (request.method !== "POST") return json(405, { ok: false, error: "只支持 POST。" });
+	if (PERSONAL && !personalPanelRequest(request.headers)) return json(403, { ok: false, error: "Origin rejected" });
 	// 浏览器会标明请求从哪里发起；不是面板自己发的（比如别的网页），一律拒绝
 	const site = headerOf(request.headers, "sec-fetch-site");
 	if (site && site !== "same-origin") return json(403, { ok: false, error: "不允许从别的网页调用。" });
@@ -86,11 +90,15 @@ export async function run() {
 		const request = globalThis.$request ?? {};
 		target = route(request.url ?? "");
 		log.debug(`设置面板请求：${request.method} ${target.kind}`);
-		if (target.kind === "entry") return complete(entry());
+		if (target.kind === "entry") {
+			if (PERSONAL && !["", "none"].includes(headerOf(request.headers, "sec-fetch-site"))) return complete(json(403, { ok: false, error: "Open from iOS Settings" }));
+			return complete(entry());
+		}
 		if (target.kind === "page") return complete(panel(target.token));
 		if (target.kind === "api") return complete(await api(request, target.action));
 		complete(respond(404, { "Content-Type": "text/plain; charset=utf-8" }, "Not Found"));
 	} catch (error) {
+		if (PERSONAL) return complete(json(503, { ok: false, error: "Personal panel unavailable. Do not enter credentials." }));
 		log.error(reasonOf(error));
 		const message = `面板出错了：${reasonOf(error)}`;
 		const nonce = newNonce();

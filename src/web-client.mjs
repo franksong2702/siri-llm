@@ -110,6 +110,8 @@ export function client(boot) {
 			const response = await fetch("api/" + action, {
 				method: "POST",
 				credentials: "omit",
+				redirect: "error",
+				referrerPolicy: "no-referrer",
 				cache: "no-store",
 				headers: { "Content-Type": "application/json", "X-Siri-Token": boot.token },
 				body: JSON.stringify(body || {}),
@@ -444,7 +446,7 @@ export function client(boot) {
 		selectRow({
 			title: "服务商",
 			name: "Provider",
-			options: [...providerOptions("Provider", []), { value: ADD, label: "+ 添加服务商……" }],
+			options: [...providerOptions("Provider", []), ...(view.limits.custom ? [{ value: ADD, label: "+ 添加服务商……" }] : [])],
 			after: renderPage,
 			intercept: value => {
 				if (value !== ADD) return false;
@@ -604,7 +606,7 @@ export function client(boot) {
 		const item = provider();
 		if (item.relay) return val("RelayFormat") || "openai";
 		if (item.custom) return item.format || "openai";
-		return item.id === "claude" ? "anthropic" : "openai";
+		return item.format || (item.id === "claude" ? "anthropic" : "openai");
 	};
 
 	/** 当前对话服务商能否开启联网搜索：支持 Responses、Claude 格式以及 DeepSeek；exclusive 表示与画图互斥 */
