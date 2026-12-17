@@ -8,7 +8,7 @@ export function personalArgs(args = {}, enabled = PERSONAL) {
   if (!enabled) return args;
   const safe = Object.fromEntries(Object.entries(args).filter(([key]) => SETTINGS.has(key)));
   const limit = Number.parseInt(safe.MaxTokens, 10);
-  return { WebSearch: "1", ImageProvider: "openai", ...safe,
+  return { WebSearch: "1", ...safe,
     MaxTokens: String(Number.isInteger(limit) && limit > 0 ? Math.min(limit, 16384) : 4096),
     Provider: "openai", ImageProvider: safe.ImageProvider === "" ? "" : "openai",
     LogLevel: "OFF", CustomIds: "", Policy: "" };
@@ -39,4 +39,14 @@ export function safeError(error, enabled = PERSONAL) {
 export function personalPanelRequest(headers, expectedOrigin = PANEL_ORIGIN) {
   const get = name => String(Object.entries(headers || {}).find(([k]) => k.toLowerCase() === name)?.[1] ?? "");
   return get("origin") === expectedOrigin && (!get("sec-fetch-site") || get("sec-fetch-site") === "same-origin");
+}
+
+/** Native Apple extension requests, not browser-initiated calls. The UA is not cryptographic authentication. */
+export function personalSiriRequest(request) {
+  const get = name => String(Object.entries(request?.headers || {}).find(([k]) => k.toLowerCase() === name)?.[1] ?? "");
+  return request?.method === "POST"
+    && /^https:\/\/prod-yabuli\.qianwen\.com\/v1\/sessions\/(?:[\w-]+\/)?responses(?:\?.*)?$/.test(request.url || "")
+    && /^(?:Siri|WritingTools|VisualIntelligence)\b/i.test(get("user-agent"))
+    && !get("origin") && !get("referer")
+    && !get("sec-fetch-site") && !get("sec-fetch-mode");
 }

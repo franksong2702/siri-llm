@@ -30,7 +30,7 @@ export function readState() {
  * @param {object} patch 要更新的字段
  */
 function patchState(patch) {
-	Storage.setItem(KEY, { ...readState(), ...patch });
+	return Storage.setItem(KEY, { ...readState(), ...patch });
 }
 
 /**
@@ -110,7 +110,10 @@ export function saveImage({ id, mime, b64 }) {
 		chunks -= old.n;
 		for (let index = 0; index < old.n; index++) Storage.removeItem(chunkKey(old.id, index));
 	}
-	patchState({ images: kept });
+	if (patchState({ images: kept }) === false && PERSONAL) {
+		for (const key of written) Storage.removeItem(key);
+		throw new Error("Image index unavailable");
+	}
 }
 
 /** 读回之前存的图片（把各块拼起来）；找不到、缺块或内容坏了返回 null */
@@ -125,4 +128,14 @@ export function loadImage(id) {
 		pieces.push(piece);
 	}
 	return { mime: head.mime, b64: pieces.join("") };
+}
+
+/** Explicit removal of all indexed personal generated-image chunks. */
+export function clearPersonalImages() {
+ if (!PERSONAL) return;
+ for (const item of readState().images ?? []) {
+  if (!item || !/^[a-f0-9]{32}$/.test(item.id) || !Number.isInteger(item.n) || item.n < 1 || item.n > MAX_CHUNKS) continue;
+  for (let i=0;i<item.n;i++) if (Storage.removeItem(chunkKey(item.id,i)) === false) throw new Error("Image cleanup failed");
+ }
+ if (patchState({images:[]}) === false) throw new Error("Image index cleanup failed");
 }

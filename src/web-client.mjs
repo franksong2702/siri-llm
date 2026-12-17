@@ -1016,7 +1016,7 @@ export function client(boot) {
 	}
 
 	async function clearStats() {
-		if (!(await ask("清除统计", "清除累计次数、请求记录、最近一次请求和测试结果？" + (view.limits.custom === 0 ? "\n同时清除本地对话缓存。" : ""), { confirm: "清除" }))) return;
+		if (!(await ask("清除统计", "清除累计次数、请求记录、最近一次请求和测试结果？" + (view.limits.custom === 0 ? "\n同时清除本地对话和生成的图片缓存。" : ""), { confirm: "清除" }))) return;
 		const result = await api("clear-stats");
 		if (!result.ok) return toast(result.error, "bad");
 		ui.testResult = null;

@@ -15,7 +15,7 @@ import { describeEntry, describeTest } from "./panel.mjs";
 import { DEFAULT_PROVIDER, PROVIDERS, resolveProviderName } from "./providers.mjs";
 import { clearSettings, loadArgs, readSettings, saveSettings } from "./settings.mjs";
 import { isSettingName, normalizeValues } from "./settings-rules.mjs";
-import { readState, recordTest, resetStats } from "./state.mjs";
+import { readState, recordTest, resetStats, clearPersonalImages } from "./state.mjs";
 import { testModel } from "./test-model.mjs";
 import { DEFAULT_VISION_PROMPT } from "./vision.mjs";
 import { clearPersonalSessions } from "./session.mjs";
@@ -289,13 +289,13 @@ const ACTIONS = {
 	/** 清掉面板里保存的设置，改回用模块参数（自定义服务商没有模块参数可退，保留） */
 	reset: () => {
 		clearSettings({ keepCustom: !PERSONAL });
-		if (PERSONAL) clearPersonalSessions();
+		if (PERSONAL) { clearPersonalSessions(); clearPersonalImages(); }
 		return buildView();
 	},
 	/** 清除累计次数、最近一次请求和测试结果 */
 	"clear-stats": () => {
 		resetStats();
-		if (PERSONAL) clearPersonalSessions();
+		if (PERSONAL) { clearPersonalSessions(); clearPersonalImages(); }
 		return buildView();
 	},
 };

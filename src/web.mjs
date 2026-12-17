@@ -91,7 +91,7 @@ export async function run() {
 		target = route(request.url ?? "");
 		log.debug(`设置面板请求：${request.method} ${target.kind}`);
 		if (target.kind === "entry") {
-			if (PERSONAL && !["", "none"].includes(headerOf(request.headers, "sec-fetch-site"))) return complete(json(403, { ok: false, error: "Open from iOS Settings" }));
+			if (PERSONAL && (request.method !== "GET" || headerOf(request.headers, "origin") || !["", "none"].includes(headerOf(request.headers, "sec-fetch-site")))) return complete(json(403, { ok: false, error: "Open from iOS Settings" }));
 			return complete(entry());
 		}
 		if (target.kind === "page") return complete(panel(target.token));

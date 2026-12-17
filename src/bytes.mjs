@@ -1,3 +1,4 @@
+import { PERSONAL } from "./personal-policy.mjs";
 /**
  * 字节与 base64、图片格式识别。不依赖 atob / btoa / Buffer / TextDecoder，Surge 的各个脚本引擎里都能用。
  */
@@ -70,7 +71,13 @@ export function base64ToBytes(text) {
  * @param {number} length 字符数
  * @returns {string} 小写十六进制
  */
-export const randomHex = length => Array.from({ length }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+export const randomHex = length => {
+	if (!PERSONAL) return Array.from({ length }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+	if (typeof globalThis.crypto?.getRandomValues !== "function") throw new Error("Secure randomness unavailable");
+	const bytes = new Uint8Array(Math.ceil(length / 2));
+	globalThis.crypto.getRandomValues(bytes);
+	return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("").slice(0, length);
+};
 
 /** 图片格式 → 文件扩展名 */
 const EXTENSIONS = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };

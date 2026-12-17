@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { personalArgs, guardRequest, allowedSetting, personalPanelRequest, safeError, PANEL_ORIGIN } from "../src/personal-policy.mjs";
+import { personalArgs, guardRequest, allowedSetting, personalPanelRequest, safeError, personalSiriRequest, PANEL_ORIGIN } from "../src/personal-policy.mjs";
 test("personal defaults keep all OpenAI capabilities and reject other providers", () => {
  const args = personalArgs({ Provider: "relay", RelayURL: "https://evil.example", RelayKey: "secret", OpenAIKey: "dummy", LogLevel: "DEBUG", CustomIds: "abcdef" }, true);
  assert.equal(args.Provider, "openai"); assert.equal(args.ImageProvider, "openai"); assert.equal(args.WebSearch, "1"); assert.equal(args.LogLevel, "OFF"); assert.equal(args.OpenAIKey, "dummy");
@@ -21,4 +21,10 @@ test("panel rejects missing and foreign origin; errors never include secret or c
  assert.equal(personalPanelRequest({}),false);
  assert.equal(personalPanelRequest({Origin:PANEL_ORIGIN,"Sec-Fetch-Site":"cross-site"}),false);
  assert.doesNotMatch(safeError(new Error("sk-secret prompt"),true), /secret|prompt/);
+});
+
+test("personal native Siri entry rejects browser, wrong method, wrong path and missing client UA", () => {
+ const request={url:"https://prod-yabuli.qianwen.com/v1/sessions/responses",method:"POST",headers:{"User-Agent":"Siri (iPhone - Version 27.3.0)"}};
+ assert.equal(personalSiriRequest(request),true);
+ for (const input of [{...request,method:"GET"},{...request,url:"https://evil.test/v1/sessions/responses"},{...request,headers:{}},{...request,headers:{...request.headers,Origin:"https://evil.test"}},{...request,headers:{...request.headers,"Sec-Fetch-Mode":"cors"}}]) assert.equal(personalSiriRequest(input),false);
 });

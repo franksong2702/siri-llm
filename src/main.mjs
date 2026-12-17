@@ -1,4 +1,4 @@
-import { PERSONAL, safeError } from "./personal-policy.mjs";
+import { PERSONAL, safeError, personalSiriRequest } from "./personal-policy.mjs";
 import { secondsLeft } from "./budget.mjs";
 import { BLANK_REFINEMENTS, composeSystem, splitCompose } from "./compose.mjs";
 import { resolveConfig } from "./config.mjs";
@@ -220,6 +220,7 @@ export async function run() {
 	try {
 		const args = loadArgs();
 		setLogLevel(args.LogLevel);
+		if (PERSONAL && !personalSiriRequest(globalThis.$request)) return finish({ response: { status: 403, headers: { "Content-Type": "text/plain", "Cache-Control": "no-store" }, body: "Only native Siri extension requests are accepted" } });
 		const request = readRequest(globalThis.$request?.body, globalThis.$request?.headers);
 		if (!request) {
 			if (PERSONAL) return finish({ response: { status: 400, headers: { "Content-Type": "text/plain" }, body: "Unsupported Siri request; not forwarded" } });
