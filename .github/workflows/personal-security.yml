@@ -1,0 +1,37 @@
+name: Personal security validation
+on:
+  push:
+    branches: ['personal/security-v1']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          registry-url: https://registry.npmjs.org
+      - name: Install locked dependencies without lifecycle scripts
+        run: npm ci --ignore-scripts
+      - name: Check npm advisories
+        run: npm audit --audit-level=moderate
+      - name: Run tests
+        run: npm test
+      - name: Build personal scripts
+        run: node personal/build.mjs
+      - name: Syntax and checksums
+        run: |
+          set -eu
+          for f in personal/dist/*.js; do node --check "$f"; done
+          (cd personal/dist && sha256sum *.js > SHA256SUMS)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: personal-candidate
+          path: personal/dist/
+          if-no-files-found: error
