@@ -1,0 +1,91 @@
+name: Publish verified personal candidate once
+on:
+  push:
+    branches: ['personal/publish-20261217']
+permissions:
+  contents: read
+concurrency: personal-candidate-20261217
+jobs:
+  publish:
+    if: github.event.head_commit.message == 'ci: publish verified personal candidate once'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 0ada2bb4c77ee1bc1bbec56698fcaa1487e7d9fc
+          persist-credentials: false
+      - name: Verify exact successful run and download reviewed ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = 0ada2bb4c77ee1bc1bbec56698fcaa1487e7d9fc
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/49995813522" --jq '.head_sha + " " + .conclusion' | grep -Fx '0ada2bb4c77ee1bc1bbec56698fcaa1487e7d9fc success'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17089710568" --jq '.workflow_run.head_sha + " " + .digest' | grep -Fx '0ada2bb4c77ee1bc1bbec56698fcaa1487e7d9fc sha256:71a4e3d548d984acda54b80f1e0c04a76654f8b140b8a6beb02613c9091380bd'
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/17089710568/zip" > "$RUNNER_TEMP/personal-reviewed.zip"
+          echo "71a4e3d548d984acda54b80f1e0c04a76654f8b140b8a6beb02613c9091380bd  $RUNNER_TEMP/personal-reviewed.zip" | sha256sum -c -
+      - name: Validate and commit the exact artifacts and pinned module
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import zipfile, os, pathlib, json
+          expected={"SHA256SUMS","build-metafile.json","SiriLLM.account.js","SiriLLM.image.js","SiriLLM.request.js","SiriLLM.web.js"}
+          dest=pathlib.Path("personal/dist"); dest.mkdir(parents=True,exist_ok=True)
+          with zipfile.ZipFile(pathlib.Path(os.environ["RUNNER_TEMP"])/"personal-reviewed.zip") as z:
+              assert set(z.namelist())==expected and len(z.namelist())==len(expected)
+              for name in expected:
+                  assert z.getinfo(name).file_size<1_000_000
+                  (dest/name).write_bytes(z.read(name))
+          inputs=json.loads((dest/"build-metafile.json").read_text())["inputs"]
+          assert "personal/deps.mjs" in inputs and not any("node_modules" in i for i in inputs)
+          PY
+          (cd personal/dist && sha256sum -c SHA256SUMS)
+          for f in personal/dist/*.js; do node --check "$f"; done
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cat > personal/BUILD-EVIDENCE.md <<'EOF'
+          # Verified personal candidate
+          Source: 0ada2bb4c77ee1bc1bbec56698fcaa1487e7d9fc
+          CI: https://github.com/franksong2702/siri-llm/actions/runs/49995813522
+          664 tests: 660 passed, 0 failed, 4 skipped (real Siri capture fixtures unavailable).
+          npm audit: 0 known vulnerabilities at build time.
+          Artifact ID: 17089710568
+          ZIP SHA256: 71a4e3d548d984acda54b80f1e0c04a76654f8b140b8a6beb02613c9091380bd
+          Independent ZIP and script checksum verification completed. Four scripts; no third-party runtime inputs. The artifact commit is separate from the module commit so all script URLs can be immutable.
+          Device acceptance is still required: use only this pinned personal module for controlled verification; confirm the reserved .invalid settings origin before entering a dedicated key. Never install upstream main URLs or commit a key. Real device support for the local origin, native HTTP behavior, certificate handling and secure randomness is not proven by CI.
+          EOF
+          git add -f personal/dist personal/BUILD-EVIDENCE.md
+          git commit -m 'build: verified personal candidate artifacts'
+          artifact_sha="$(git rev-parse HEAD)"
+          node personal/render-module.mjs "$artifact_sha"
+          ARTIFACT_SHA="$artifact_sha" python3 - <<'PY'
+          import pathlib, os, re
+          s=pathlib.Path("personal/Siri.LLM.shadowrocket.sgmodule").read_text()
+          base="https://raw.githubusercontent.com/franksong2702/siri-llm/"+os.environ["ARTIFACT_SHA"]+"/personal/dist/"
+          urls=re.findall(r"script-path=([^,]+)",s)
+          assert len(urls)==4 and set(urls)=={base+"SiriLLM."+x+".js" for x in ("account","image","request","web")}
+          assert "/main/" not in s and "siri-llm.invalid = 127.0.0.1" in s
+          assert "api.openai.com" not in s
+          PY
+          git add personal/Siri.LLM.shadowrocket.sgmodule
+          git commit -m 'release: immutable Shadowrocket personal candidate module'
+          echo "Artifact commit: $artifact_sha"
+          echo "Module commit: $(git rev-parse HEAD)"
+      - name: Publish only a new candidate branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          target=refs/heads/personal/candidate-20261217
+          test -z "$(git ls-remote --heads origin "$target")"
+          cat > "$RUNNER_TEMP/git-askpass-personal" <<'EOF'
+          #!/bin/sh
+          case "$1" in *Username*) printf '%s\n' x-access-token;; *) printf '%s\n' "$GH_TOKEN";; esac
+          EOF
+          chmod 700 "$RUNNER_TEMP/git-askpass-personal"
+          GIT_TERMINAL_PROMPT=0 GIT_ASKPASS="$RUNNER_TEMP/git-askpass-personal" git -c credential.helper= push origin HEAD:"$target"
+          rm -f "$RUNNER_TEMP/git-askpass-personal"
