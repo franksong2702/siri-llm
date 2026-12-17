@@ -7,19 +7,22 @@ import { build } from "esbuild";
 import { personalOptions, assertPersonalInputs } from "../personal/options.mjs";
 import { AGENTS, composeBody, visionBody, siriBody, fakePng, joinDeltas, parseFrames, reply, startUpstream } from "./helpers.mjs";
 import { createShadowrocket } from "./platform-env.mjs";
+import { createPanelCipher } from "../src/panel-crypto.mjs";
+import { runPage, createDocument } from "./fake-dom.mjs";
 const built = await build({ ...personalOptions, write: false, logLevel: "silent" });
 assertPersonalInputs(built);
 const { outputFiles } = built;
 const code = Object.fromEntries(outputFiles.map(file => [basename(file.path), file.text]));
 const SIRI = "https://prod-yabuli.qianwen.com/v1/sessions";
 const ENTRY = "https://oauth2-open.qianwen.com/gateway/oauth/banned";
-const ORIGIN = "https://siri-llm.invalid";
+const ORIGIN = "https://gw.cowboyblues.space";
+const CHANNEL="SiriLLMPersonalPanelChannelV2";
 const KEY = "sk-test-dummy-not-real-123456";
 const textReply = text => ({status:"completed",output:[{type:"message",content:[{type:"output_text",text,annotations:[]}]}]});
 const ask = text => siriBody([{type:"text",text}]);
 async function run(env, name, {url=SIRI+"/responses",method="POST",body,headers={},crypto=webcrypto}={}) {
   env.done.length=0;
-  const sandbox={...env.globals,crypto,console:{log(){},warn(){},error(){}},$request:{url,method,headers,body:typeof body==="string"?body:JSON.stringify(body)}};
+  const sandbox={...env.globals,crypto,TextEncoder,TextDecoder,atob,btoa,console:{log(){},warn(){},error(){}},$request:{url,method,headers,body:typeof body==="string"?body:JSON.stringify(body)}};
   vm.runInNewContext(code["SiriLLM."+name+".js"],sandbox,{filename:name});
   return (await env.waitDone()).response;
 }
@@ -68,20 +71,56 @@ test("personal Shadowrocket bundle: writing, vision, generation, image editing a
     assert.deepEqual([...served.body],[...png]);assert.equal(served.headers["Cache-Control"],"private, no-store");
   }
 });
-test("personal Shadowrocket panel: reserved origin, rotating token, no weak fallback, no secret echo", {timeout:15000}, async()=>{
-  const env=createShadowrocket();
-  const invalid=await run(env,"web",{url:ENTRY,method:"GET",crypto:null});assert.equal(invalid.status,503);
-  const entry=await run(env,"web",{url:ENTRY,method:"GET"});assert.equal(entry.status,302);
-  const panelUrl=new URL(entry.headers.Location);assert.equal(panelUrl.origin,ORIGIN);
-  const token=panelUrl.searchParams.get("t");
-  const headers={Origin:ORIGIN,"Sec-Fetch-Site":"same-origin","X-Siri-Token":token};
-  const post=(action,body,override={})=>run(env,"web",{url:ORIGIN+"/siri-llm/api/"+action,headers:{...headers,...override},body});
-  assert.equal((await post("save",{set:{OpenAIKey:KEY}},{Origin:"https://oauth2-open.qianwen.com"})).status,403);
-  const saved=await post("save",{set:{OpenAIKey:KEY}});assert.equal(saved.status,200);assert.ok(!saved.body.includes(KEY));
-  assert.equal(JSON.parse(env.store.get("SiriLLMPersonalSettings")).OpenAIKey,KEY);
-  assert.equal((await post("save",{set:{RelayURL:"https://evil.test"}})).status,400);
-  await run(env,"web",{url:ENTRY,method:"GET"});
-  assert.equal((await post("state",{})).status,401);
+test("personal panel: real DNS origin, one-time launch, authenticated encryption, replay and plaintext rejection",{timeout:15000},async()=>{
+ const env=createShadowrocket();
+ assert.equal((await run(env,"web",{url:ENTRY,method:"GET",crypto:null})).status,503);
+ const entry=await run(env,"web",{url:ENTRY,method:"GET"});
+ const pageUrl=new URL(entry.headers.Location); assert.equal(pageUrl.origin,ORIGIN);
+ const launch=pageUrl.searchParams.get("t");
+ const page=await run(env,"web",{url:pageUrl.href,method:"GET"});
+ assert.equal(page.status,200);
+ const {secret,token}=JSON.parse(env.store.get(CHANNEL));
+ assert.notEqual(token,launch);assert.ok(!pageUrl.href.includes(secret));
+ assert.equal((await run(env,"web",{url:pageUrl.href,method:"GET"})).status,403);
+ const cipher=createPanelCipher(secret,token);
+ const headers={Origin:ORIGIN,"Sec-Fetch-Site":"same-origin","X-Siri-Token":token};
+ const post=(action,body,override={})=>run(env,"web",{url:ORIGIN+"/siri-llm/api/"+action,headers:{...headers,...override},body});
+ const payload=await cipher.seal("request","save",{set:{OpenAIKey:KEY}});
+ assert.ok(!JSON.stringify(payload).includes(KEY));
+ assert.equal((await post("save",payload,{Origin:"https://oauth2-open.qianwen.com"})).status,403);
+ assert.equal((await post("save",{set:{OpenAIKey:KEY}})).status,400);
+ assert.equal((await post("save",payload,{"X-Siri-Token":launch})).status,401);
+ assert.equal((await post("state",payload)).status,400);
+ const saved=await post("save",payload);assert.equal(saved.status,200);
+ const view=await cipher.open("response","save",JSON.parse(saved.body),payload.iv);
+ assert.equal(view.ok,true);assert.ok(!JSON.stringify(view).includes(KEY));
+ assert.equal(JSON.parse(env.store.get("SiriLLMPersonalSettings")).OpenAIKey,KEY);
+ assert.equal((await post("save",payload)).status,401);
+ const invalid=await cipher.seal("request","save",{set:{RelayURL:"https://evil.test"}});
+ const denied=await post("save",invalid);assert.equal(denied.status,400);
+ assert.equal((await cipher.open("response","save",JSON.parse(denied.body),invalid.iv)).ok,false);
+ await run(env,"web",{url:ENTRY,method:"GET"});
+ assert.equal((await post("state",await cipher.seal("request","state",{}))).status,401);
+});
+test("personal browser: exact bundled page verifies encrypted response before showing settings",{timeout:15000},async()=>{
+ const env=createShadowrocket();
+ const launch=await run(env,"web",{url:ENTRY,method:"GET"});
+ const page=await run(env,"web",{url:launch.headers.Location,method:"GET"});
+ const scripts=[...page.body.matchAll(/<script nonce="[^"]+">([\s\S]*?)<\/script>/g)];
+ assert.equal(scripts.length,2);
+ const doc=createDocument();const calls=[];
+ let fetches=0;
+ runPage(scripts[1][1],{document:doc,globals:{crypto:webcrypto,TextEncoder,TextDecoder,atob,btoa,location:{origin:ORIGIN,pathname:"/siri-llm/"},history:{replaceState(){}},navigator:{}},fetch:async(path,init)=>{
+  fetches++;calls.push(JSON.parse(init.body));
+  const response=await run(env,"web",{url:ORIGIN+"/siri-llm/"+path,method:"POST",headers:{Origin:ORIGIN,...init.headers},body:init.body});
+  return {status:response.status,json:async()=>JSON.parse(response.body)};
+ }});
+ for(let i=0;i<100&&doc.containers.app.findAll(x=>x.hasClass("tab")).length===0;i++)await new Promise(r=>setTimeout(r,5));
+ assert.ok(fetches>=1);assert.equal(calls[0].v,2);assert.ok(doc.containers.app.findAll(x=>x.hasClass("tab")).length>0);
+ const fake=createDocument();
+ runPage(scripts[1][1],{document:fake,globals:{crypto:webcrypto,TextEncoder,TextDecoder,atob,btoa,location:{origin:ORIGIN,pathname:"/siri-llm/"},history:{replaceState(){}},navigator:{}},fetch:async()=>({status:200,json:async()=>({ok:true,values:{}})})});
+ for(let i=0;i<100&&fake.containers.app.querySelector("h1")?.textContent==="正在载入";i++)await new Promise(r=>setTimeout(r,5));
+ assert.equal(fake.containers.app.findAll(x=>x.hasClass("tab")).length,0);
 });
 test("personal outbound redirect is not followed by mock transport", {timeout:15000}, async t=>{
   const up=await startUpstream((_,res)=>{res.writeHead(302,{Location:"/redirect-target"});res.end();});t.after(()=>up.close());

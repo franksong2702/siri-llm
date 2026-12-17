@@ -1,3 +1,5 @@
+import { createPanelCipher } from "./panel-crypto.mjs";
+import { PANEL_ORIGIN } from "./personal-policy.mjs";
 import { APP } from "./platform.mjs";
 import { client } from "./web-client.mjs";
 import { glass } from "./web-glass.mjs";
@@ -86,12 +88,15 @@ ${LOGO}
  * @param {{token:string,nonce:string}} options token 是访问令牌（只能是十六进制，页面脚本用它调用接口）；nonce 是本次响应的随机数；页面还会拿到运行在哪个代理工具里
  * @returns {string} 网页
  */
-export function renderPanelPage({ token, nonce }) {
+export function renderPanelPage({ token, nonce, channelKey }) {
 	if (!/^[0-9a-f]+$/.test(token)) throw new Error("令牌格式不对");
+	if(channelKey!==undefined && !/^[a-f0-9]{64}$/.test(channelKey)) throw new Error("Invalid channel key");
+	const boot={token,app:APP,...(channelKey && {channelKey,origin:PANEL_ORIGIN})};
+	const args=channelKey?`${JSON.stringify(boot)},(${createPanelCipher.toString()})`:JSON.stringify(boot);
 	return shell({
 		nonce,
 		body: '<div id="app"></div>\n<div id="layer"></div>',
-		script: `<script nonce="${nonce}">(${glass.toString()})();</script>\n<script nonce="${nonce}">(${client.toString()})(${JSON.stringify({ token, app: APP })});</script>`,
+		script: `<script nonce="${nonce}">(${glass.toString()})();</script>\n<script nonce="${nonce}">(${client.toString()})(${args});</script>`,
 	});
 }
 

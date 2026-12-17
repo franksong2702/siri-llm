@@ -5,7 +5,7 @@ const adapter = fileURLToPath(new URL("./deps.mjs", import.meta.url));
 export const personalOptions = {
  ...options, outdir: "personal/dist",
  entryPoints: Object.fromEntries(Object.entries(entryPoints).filter(([name]) => name !== "SiriLLM.panel")),
- define: { ...define, __SIRI_LLM_PERSONAL__: "true" },
+ define: { ...define, __SIRI_LLM_PERSONAL__: "true", __SIRI_LLM_VERSION__: JSON.stringify("1.7.0-personal.2") },
  plugins: [{ name: "personal-native-adapter", setup(build) {
   build.onResolve({filter:/^\.\/deps\.mjs$/},()=>({path:adapter}));
  }}],

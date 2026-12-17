@@ -7,7 +7,7 @@ import { Storage } from "./deps.mjs";
  * 令牌只出现在跳转后的面板地址和面板页面里，别的网页拿不到。
  * 链接超过两小时没人用就失效，要重新从设置里点一次「反馈与申诉」。
  */
-const KEY = PERSONAL ? "SiriLLMPersonalPanelToken" : "SiriLLMPanelToken";
+const KEY = PERSONAL ? "SiriLLMPersonalPanelChannelV2" : "SiriLLMPanelToken";
 /** 令牌多久没用就失效（毫秒） */
 export const TOKEN_TTL = (PERSONAL ? 10 : 120) * 60 * 1000;
 
@@ -58,7 +58,7 @@ export function issueToken(now = Date.now()) {
 		return saved.token;
 	}
 	const token = randomToken();
-	if (Storage.setItem(KEY, { token, t: now }) === false) throw new Error("Token storage unavailable");
+	if (Storage.setItem(KEY, { token, t: now, ...(PERSONAL && { phase: "launch" }) }) === false) throw new Error("Token storage unavailable");
 	return token;
 }
 
@@ -71,6 +71,28 @@ export function issueToken(now = Date.now()) {
 export function checkToken(candidate, now = Date.now()) {
 	const saved = Storage.getItem(KEY, null);
 	if (typeof candidate !== "string" || !isLive(saved, now) || !sameText(candidate, saved.token)) return false;
-	if (!PERSONAL) Storage.setItem(KEY, { token: saved.token, t: now });
+	if (PERSONAL) return saved.phase === "channel";
+	Storage.setItem(KEY, { token: saved.token, t: now });
 	return true;
+}
+
+/** Redeem a launch URL exactly once. The API token and AES key never appear in its URL. */
+export function redeemPanelLaunch(launch, now = Date.now()) {
+ const saved = Storage.getItem(KEY, null);
+ if (!PERSONAL || typeof launch !== "string" || !isLive(saved,now) || saved.phase !== "launch" || !sameText(launch,saved.token)) return null;
+ if (!globalThis.crypto?.subtle) throw new Error("WebCrypto unavailable");
+ const channel={phase:"channel",token:randomToken(),secret:randomToken(32),t:now,used:[]};
+ if (Storage.setItem(KEY,channel) === false) throw new Error("Channel storage unavailable");
+ return channel;
+}
+export function readPanelChannel(token, now=Date.now()) {
+ const saved=Storage.getItem(KEY,null);
+ if (!PERSONAL || typeof token!=="string" || !isLive(saved,now) || saved.phase!=="channel" || !sameText(token,saved.token) || !/^[a-f0-9]{64}$/.test(saved.secret||"") || !Array.isArray(saved.used)) return null;
+ return saved;
+}
+/** Consume a nonce only after authenticated decryption; bounded window requires reopening. */
+export function consumePanelNonce(token,iv,now=Date.now()) {
+ const saved=readPanelChannel(token,now);
+ if (!saved || !/^[a-f0-9]{24}$/.test(iv||"") || saved.used.includes(iv) || saved.used.length>=128) return false;
+ return Storage.setItem(KEY,{...saved,used:[...saved.used,iv]})!==false;
 }

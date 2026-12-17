@@ -13,7 +13,7 @@
  *
  * @param {{token:string,app?:string}} boot 页面启动时由服务端传入的信息（访问令牌；运行在哪个代理工具里，没传就当 Surge）
  */
-export function client(boot) {
+export function client(boot, cipherFactory) {
 	"use strict";
 
 	const SEP = " · ";
@@ -22,7 +22,14 @@ export function client(boot) {
 	const layer = document.getElementById("layer");
 	const tool = boot.app || "Surge";
 	// Do not retain the panel bearer token in the visible URL/history.
-	try { if (globalThis.location?.hostname === "siri-llm.invalid") globalThis.history.replaceState(null, "", globalThis.location.pathname); } catch {}
+	try { if (boot.origin && globalThis.location?.origin === boot.origin) globalThis.history.replaceState(null, "", globalThis.location.pathname); } catch {}
+	let cipher;
+	if(boot.channelKey){
+		try {
+			if(globalThis.location?.origin!==boot.origin || globalThis.navigator?.serviceWorker?.controller) throw new Error("Untrusted page context");
+			cipher=cipherFactory(boot.channelKey,boot.token);
+		} catch { app.textContent="本地安全通道不可用，请勿输入密钥。"; return; }
+	}
 	/** 面板之外的另一份配置：Surge 的模块参数、Loon 的插件参数、Stash 的覆写参数；Quantumult X 和 Shadowrocket 没有，退回内置默认值 */
 	const source = {
 		Surge: { name: "模块参数", reset: "改用 Surge 模块参数里填的值" },
@@ -109,6 +116,7 @@ export function client(boot) {
 	 */
 	const api = async (action, body) => {
 		try {
+			const encrypted=cipher?await cipher.seal("request",action,body||{}):null;
 			const response = await fetch("api/" + action, {
 				method: "POST",
 				credentials: "omit",
@@ -116,16 +124,16 @@ export function client(boot) {
 				referrerPolicy: "no-referrer",
 				cache: "no-store",
 				headers: { "Content-Type": "application/json", "X-Siri-Token": boot.token },
-				body: JSON.stringify(body || {}),
+				body: JSON.stringify(encrypted || body || {}),
 			});
-			const data = await response.json().catch(() => ({ ok: false, error: "返回的内容看不懂。" }));
+			const wire = await response.json().catch(() => ({ ok: false, error: "返回的内容看不懂。" }));
 			if (response.status === 401) {
 				expire();
-				return { ok: false, error: data.error || "链接已过期。" };
+				return { ok: false, error: cipher?"安全会话已失效，请从 iOS 设置重新进入。":(wire.error || "链接已过期。") };
 			}
-			return data;
+			return cipher?await cipher.open("response",action,wire,encrypted.iv):wire;
 		} catch {
-			return { ok: false, error: "连不上 " + tool + "。请确认 " + tool + " 正在运行。" };
+			return { ok: false, error: cipher?"本地安全通道未通过验证。请确认模块和 HTTPS 解密已开启，不要在其他页面输入密钥。":"连不上 " + tool + "。请确认 " + tool + " 正在运行。" };
 		}
 	};
 

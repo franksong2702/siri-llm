@@ -4,7 +4,8 @@ import { complete, log, setLogLevel } from "./log.mjs";
 import { headerOf } from "./headers.mjs";
 import { loadArgs } from "./settings.mjs";
 import { ApiError, handleApi } from "./web-api.mjs";
-import { checkToken, issueToken, randomToken } from "./web-auth.mjs";
+import { checkToken, issueToken, randomToken, redeemPanelLaunch, readPanelChannel, consumePanelNonce } from "./web-auth.mjs";
+import { createPanelCipher } from "./panel-crypto.mjs";
 import { pageHeaders, renderNoticePage, renderPanelPage } from "./web-page.mjs";
 
 /** 面板页面调用接口时，在这个请求头里带访问令牌（自定义请求头会让别的网页无法跨站发请求） */
@@ -40,7 +41,7 @@ const newNonce = () => randomToken(16);
 function entry() {
 	const url = `${PERSONAL ? PANEL_ORIGIN : `https://${OAUTH_HOST}`}${PANEL_PATH}?t=${issueToken()}`;
 	log.info("已跳转到设置面板");
-	return respond(302, { Location: url, "Cache-Control": "no-store" }, "");
+	return respond(302, { Location: url, "Cache-Control": "no-store", ...(PERSONAL && { "Referrer-Policy": "no-referrer" }) }, "");
 }
 
 /**
@@ -50,6 +51,11 @@ function entry() {
  */
 function panel(token) {
 	const nonce = newNonce();
+	if (PERSONAL) {
+		const channel=redeemPanelLaunch(token);
+		if (!channel) return html(403,nonce,renderNoticePage({heading:"链接已过期",lines:EXPIRED,nonce}));
+		return html(200,nonce,renderPanelPage({token:channel.token,channelKey:channel.secret,nonce}),true);
+	}
 	if (!checkToken(token)) {
 		log.warn("面板链接已过期或令牌不对");
 		return html(403, nonce, renderNoticePage({ heading: "链接已过期", lines: EXPIRED, nonce }));
@@ -69,6 +75,7 @@ async function api(request, action) {
 	// 浏览器会标明请求从哪里发起；不是面板自己发的（比如别的网页），一律拒绝
 	const site = headerOf(request.headers, "sec-fetch-site");
 	if (site && site !== "same-origin") return json(403, { ok: false, error: "不允许从别的网页调用。" });
+	if (PERSONAL) return encryptedApi(request,action);
 	if (!checkToken(headerOf(request.headers, TOKEN_HEADER))) return json(401, { ok: false, error: "链接已过期，请回到设置里重新打开。" });
 	try {
 		return json(200, await handleApi(action, request.body));
@@ -76,6 +83,24 @@ async function api(request, action) {
 		if (error instanceof ApiError) return json(error.status, { ok: false, error: error.message });
 		throw error;
 	}
+}
+
+async function encryptedApi(request,action) {
+	const token=headerOf(request.headers,TOKEN_HEADER);
+	const channel=readPanelChannel(token);
+	if(!channel) return json(401,{ok:false,error:"Reopen from iOS Settings"});
+	let envelope,decoded,cipher;
+	try {
+		if(typeof request.body!=="string" || request.body.length>240000) throw new Error("Invalid body");
+		envelope=JSON.parse(request.body);
+		cipher=createPanelCipher(channel.secret,token);
+		decoded=await cipher.open("request",action,envelope);
+	} catch { return json(400,{ok:false,error:"Encrypted local channel required"}); }
+	if(!consumePanelNonce(token,envelope.iv)) return json(401,{ok:false,error:"Reopen from iOS Settings"});
+	let status=200,data;
+	try { data=await handleApi(action,JSON.stringify(decoded)); }
+	catch(error) { status=error instanceof ApiError?error.status:500; data={ok:false,error:error instanceof ApiError?error.message:"Local operation failed"}; }
+	return json(status,await cipher.seal("response",action,data,envelope.iv));
 }
 
 /**
@@ -94,7 +119,10 @@ export async function run() {
 			if (PERSONAL && (request.method !== "GET" || headerOf(request.headers, "origin") || !["", "none"].includes(headerOf(request.headers, "sec-fetch-site")))) return complete(json(403, { ok: false, error: "Open from iOS Settings" }));
 			return complete(entry());
 		}
-		if (target.kind === "page") return complete(panel(target.token));
+		if (target.kind === "page") {
+			if(PERSONAL && request.method!=="GET") return complete(json(405,{ok:false,error:"GET only"}));
+			return complete(panel(target.token));
+		}
 		if (target.kind === "api") return complete(await api(request, target.action));
 		complete(respond(404, { "Content-Type": "text/plain; charset=utf-8" }, "Not Found"));
 	} catch (error) {

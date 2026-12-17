@@ -1,6 +1,6 @@
 // Personal builds preserve all Siri features but constrain the trust boundary to OpenAI.
 export const PERSONAL = typeof __SIRI_LLM_PERSONAL__ !== "undefined" && __SIRI_LLM_PERSONAL__ === true;
-export const PANEL_HOST = "siri-llm.invalid";
+export const PANEL_HOST = "gw.cowboyblues.space";
 export const PANEL_ORIGIN = "https://" + PANEL_HOST;
 export const SESSION_MS = 10 * 60 * 1000;
 const SETTINGS = new Set(["OpenAIKey", "OpenAIModel", "ImageModel", "ImageProvider", "WebSearch", "SystemPrompt", "ComposePrompt", "VisionPrompt", "MaxTokens", "Timeout", "AccountText", "EnableChat", "EnableCompose", "EnableVision", "EnableAccount", "Provider", "LogLevel"]);
