@@ -80,7 +80,6 @@ export function checkToken(candidate, now = Date.now()) {
 export function redeemPanelLaunch(launch, now = Date.now()) {
  const saved = Storage.getItem(KEY, null);
  if (!PERSONAL || typeof launch !== "string" || !isLive(saved,now) || saved.phase !== "launch" || !sameText(launch,saved.token)) return null;
- if (!globalThis.crypto?.subtle) throw new Error("WebCrypto unavailable");
  const channel={phase:"channel",token:randomToken(),secret:randomToken(32),t:now,used:[]};
  if (Storage.setItem(KEY,channel) === false) throw new Error("Channel storage unavailable");
  return channel;

@@ -5,7 +5,7 @@ import { headerOf } from "./headers.mjs";
 import { loadArgs } from "./settings.mjs";
 import { ApiError, handleApi } from "./web-api.mjs";
 import { checkToken, issueToken, randomToken, redeemPanelLaunch, readPanelChannel, consumePanelNonce } from "./web-auth.mjs";
-import { createPanelCipher } from "./panel-crypto.mjs";
+import { createScriptCipher } from "./panel-script-crypto.mjs";
 import { pageHeaders, renderNoticePage, renderPanelPage } from "./web-page.mjs";
 
 /** 面板页面调用接口时，在这个请求头里带访问令牌（自定义请求头会让别的网页无法跨站发请求） */
@@ -27,6 +27,7 @@ export function route(url) {
 	if (path === ENTRY_PATH && (!PERSONAL || url.startsWith(`https://${OAUTH_HOST}/`))) return { kind: "entry" };
 	if (PERSONAL && !url.startsWith(PANEL_ORIGIN + "/")) return { kind: "missing" };
 	if (path === PANEL_PATH) return { kind: "page", token: /(?:^|&)t=([0-9a-f]+)(?:&|$)/.exec(query)?.[1] ?? "" };
+	if (PERSONAL && path === `${PANEL_PATH}diagnostics`) return { kind: "diagnostics" };
 	if (path.startsWith(`${PANEL_PATH}api/`)) return { kind: "api", action: path.slice(PANEL_PATH.length + 4) };
 	return { kind: "missing" };
 }
@@ -36,6 +37,11 @@ const html = (status, nonce, body, script = false) => respond(status, pageHeader
 const json = (status, data) => respond(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }, JSON.stringify(data));
 /** 每个页面响应用一个新的随机数（内容安全策略要用） */
 const newNonce = () => randomToken(16);
+const plainPage = (status, title, detail) => respond(status, { "Content-Type":"text/html; charset=utf-8", "Cache-Control":"no-store", "Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'; base-uri 'none'", "Referrer-Policy":"no-referrer" }, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Siri LLM Personal</title><h1>${title}</h1><p>${detail}</p>`);
+function personalDiagnostic(){
+ const yes=x=>x?"YES":"NO";
+ return plainPage(200,"Siri LLM Personal 1.7.0-personal.3","Local script reached. Secure random: "+yes(typeof globalThis.crypto?.getRandomValues==="function")+"; SubtleCrypto: "+yes(!!globalThis.crypto?.subtle)+"; TextEncoder: "+yes(typeof globalThis.TextEncoder==="function")+"; Script AES-GCM: bundled. No credentials collected.");
+}
 
 // 在 iOS 设置里点「反馈与申诉」：直接跳到带令牌的面板地址（不缓存，旧令牌不会被浏览器记住）
 function entry() {
@@ -93,7 +99,7 @@ async function encryptedApi(request,action) {
 	try {
 		if(typeof request.body!=="string" || request.body.length>240000) throw new Error("Invalid body");
 		envelope=JSON.parse(request.body);
-		cipher=createPanelCipher(channel.secret,token);
+		cipher=createScriptCipher(channel.secret,token);
 		decoded=await cipher.open("request",action,envelope);
 	} catch { return json(400,{ok:false,error:"Encrypted local channel required"}); }
 	if(!consumePanelNonce(token,envelope.iv)) return json(401,{ok:false,error:"Reopen from iOS Settings"});
@@ -123,10 +129,14 @@ export async function run() {
 			if(PERSONAL && request.method!=="GET") return complete(json(405,{ok:false,error:"GET only"}));
 			return complete(panel(target.token));
 		}
+		if (target.kind === "diagnostics") return complete(request.method==="GET"?personalDiagnostic():json(405,{ok:false,error:"GET only"}));
 		if (target.kind === "api") return complete(await api(request, target.action));
 		complete(respond(404, { "Content-Type": "text/plain; charset=utf-8" }, "Not Found"));
 	} catch (error) {
-		if (PERSONAL) return complete(json(503, { ok: false, error: "Personal panel unavailable. Do not enter credentials." }));
+		if (PERSONAL) {
+			const code = error?.message==="Secure randomness unavailable"?"P03-RANDOM":error?.message==="Token storage unavailable"||error?.message==="Channel storage unavailable"?"P03-STORAGE":target.kind==="page"?"P03-PAGE":target.kind==="api"?"P03-API":"P03-ENTRY";
+			return complete(target.kind==="api"?json(503,{ok:false,error:code}):plainPage(503,"Siri LLM Personal: "+code,"Local panel unavailable. Do not enter credentials. Reopen from iOS Settings."));
+		}
 		log.error(reasonOf(error));
 		const message = `面板出错了：${reasonOf(error)}`;
 		const nonce = newNonce();

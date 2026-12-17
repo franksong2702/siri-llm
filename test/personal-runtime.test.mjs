@@ -20,9 +20,10 @@ const CHANNEL="SiriLLMPersonalPanelChannelV2";
 const KEY = "sk-test-dummy-not-real-123456";
 const textReply = text => ({status:"completed",output:[{type:"message",content:[{type:"output_text",text,annotations:[]}]}]});
 const ask = text => siriBody([{type:"text",text}]);
-async function run(env, name, {url=SIRI+"/responses",method="POST",body,headers={},crypto=webcrypto}={}) {
+const scriptCrypto={getRandomValues:bytes=>webcrypto.getRandomValues(bytes)};
+async function run(env, name, {url=SIRI+"/responses",method="POST",body,headers={},crypto=scriptCrypto}={}) {
   env.done.length=0;
-  const sandbox={...env.globals,crypto,TextEncoder,TextDecoder,atob,btoa,console:{log(){},warn(){},error(){}},$request:{url,method,headers,body:typeof body==="string"?body:JSON.stringify(body)}};
+  const sandbox={...env.globals,crypto,console:{log(){},warn(){},error(){}},$request:{url,method,headers,body:typeof body==="string"?body:JSON.stringify(body)}};
   vm.runInNewContext(code["SiriLLM."+name+".js"],sandbox,{filename:name});
   return (await env.waitDone()).response;
 }
@@ -85,16 +86,21 @@ test("personal panel: real DNS origin, one-time launch, authenticated encryption
  const cipher=createPanelCipher(secret,token);
  const headers={Origin:ORIGIN,"Sec-Fetch-Site":"same-origin","X-Siri-Token":token};
  const post=(action,body,override={})=>run(env,"web",{url:ORIGIN+"/siri-llm/api/"+action,headers:{...headers,...override},body});
- const payload=await cipher.seal("request","save",{set:{OpenAIKey:KEY}});
+ const unicode="中文测试 — é 😀";
+ const payload=await cipher.seal("request","save",{set:{OpenAIKey:KEY,SystemPrompt:unicode}});
  assert.ok(!JSON.stringify(payload).includes(KEY));
  assert.equal((await post("save",payload,{Origin:"https://oauth2-open.qianwen.com"})).status,403);
  assert.equal((await post("save",{set:{OpenAIKey:KEY}})).status,400);
  assert.equal((await post("save",payload,{"X-Siri-Token":launch})).status,401);
  assert.equal((await post("state",payload)).status,400);
+ const tampered={...payload,data:(payload.data[0]==="A"?"B":"A")+payload.data.slice(1)};
+ assert.equal((await post("save",tampered)).status,400);
  const saved=await post("save",payload);assert.equal(saved.status,200);
  const view=await cipher.open("response","save",JSON.parse(saved.body),payload.iv);
  assert.equal(view.ok,true);assert.ok(!JSON.stringify(view).includes(KEY));
  assert.equal(JSON.parse(env.store.get("SiriLLMPersonalSettings")).OpenAIKey,KEY);
+ assert.equal(JSON.parse(env.store.get("SiriLLMPersonalSettings")).SystemPrompt,unicode);
+ assert.equal(view.values.SystemPrompt,unicode);
  assert.equal((await post("save",payload)).status,401);
  const invalid=await cipher.seal("request","save",{set:{RelayURL:"https://evil.test"}});
  const denied=await post("save",invalid);assert.equal(denied.status,400);
@@ -127,4 +133,13 @@ test("personal outbound redirect is not followed by mock transport", {timeout:15
   const env=setup(up);
   await run(env,"request",{body:ask("question"),headers:{"User-Agent":AGENTS.chat}});
   assert.equal(up.requests.length,1);assert.equal(env.calls[0]["auto-redirect"],false);
+});
+
+test("personal diagnostic is credential-free and works without SubtleCrypto or encoding globals",async()=>{
+ const env=createShadowrocket();
+ const diag=await run(env,"web",{url:ORIGIN+"/siri-llm/diagnostics",method:"GET"});
+ assert.equal(diag.status,200);assert.match(diag.body,/Secure random: YES; SubtleCrypto: NO; TextEncoder: NO/);
+ assert.match(diag.body,/1\.7\.0-personal\.3/);
+ const bad=await run(env,"web",{url:ENTRY,method:"GET",crypto:null});
+ assert.equal(bad.status,503);assert.match(bad.body,/P03-RANDOM/);assert.match(bad.headers["Content-Type"],/text\/html/);
 });
