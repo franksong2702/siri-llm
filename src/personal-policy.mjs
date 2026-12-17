@@ -7,7 +7,9 @@ const SETTINGS = new Set(["OpenAIKey", "OpenAIModel", "ImageModel", "ImageProvid
 export function personalArgs(args = {}, enabled = PERSONAL) {
   if (!enabled) return args;
   const safe = Object.fromEntries(Object.entries(args).filter(([key]) => SETTINGS.has(key)));
-  return { WebSearch: "1", ImageProvider: "openai", MaxTokens: "4096", ...safe,
+  const limit = Number.parseInt(safe.MaxTokens, 10);
+  return { WebSearch: "1", ImageProvider: "openai", ...safe,
+    MaxTokens: String(Number.isInteger(limit) && limit > 0 ? Math.min(limit, 16384) : 4096),
     Provider: "openai", ImageProvider: safe.ImageProvider === "" ? "" : "openai",
     LogLevel: "OFF", CustomIds: "", Policy: "" };
 }
@@ -25,7 +27,9 @@ export function guardRequest(request, enabled = PERSONAL) {
   // Exact URL allowlist also rejects userinfo, subdomains, query strings and arbitrary image URLs.
   const headers = Object.fromEntries(Object.entries(request.headers || {}).filter(([k]) =>
     /^(authorization|content-type|accept|user-agent)$/i.test(k)));
-  return { ...request, headers, policy: undefined, "auto-redirect": false, redirection: false, "auto-cookie": false };
+  return { url: request.url, method: String(request.method || "GET").toUpperCase(), headers,
+    ...(request.body !== undefined && { body: request.body }), timeout: request.timeout,
+    "auto-redirect": false, redirection: false, "auto-cookie": false };
 }
 export function safeError(error, enabled = PERSONAL) {
   if (!enabled) return typeof error === "string" ? error : (error?.message ?? String(error));

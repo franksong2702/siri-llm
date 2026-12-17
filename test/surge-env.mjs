@@ -33,6 +33,7 @@ export function createSurge({ allowExternal = false } = {}) {
 			fetch(target, {
 				method: method.toUpperCase(),
 				headers: opts.headers,
+				redirect: opts["auto-redirect"] === false ? "manual" : "follow",
 				body: hasBody ? opts.body : undefined,
 				signal: AbortSignal.timeout((opts.timeout ?? 5) * 1000),
 			})

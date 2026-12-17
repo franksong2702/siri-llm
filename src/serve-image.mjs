@@ -1,3 +1,4 @@
+import { PERSONAL } from "./personal-policy.mjs";
 import { base64ToBytes } from "./bytes.mjs";
 import { complete, log, setLogLevel } from "./log.mjs";
 import { loadArgs } from "./settings.mjs";
@@ -21,9 +22,10 @@ export function run() {
 		}
 		const bytes = base64ToBytes(image.b64);
 		log.info(`返回本地图片 ${id} · ${bytes.length} 字节`);
-		complete({ response: { status: 200, headers: { "Content-Type": image.mime, "Cache-Control": "public, max-age=86400" }, body: bytes } });
+		complete({ response: { status: 200, headers: { "Content-Type": image.mime, "Cache-Control": PERSONAL ? "private, no-store" : "public, max-age=86400" }, body: bytes } });
 	} catch (error) {
 		log.error(error?.message ?? error);
+		if (PERSONAL) return complete({ response: { status: 404, headers: { "Content-Type": "text/plain", "Cache-Control": "no-store" }, body: NOT_FOUND } });
 		complete({});
 	}
 }

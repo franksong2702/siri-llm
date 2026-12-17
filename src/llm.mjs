@@ -68,7 +68,7 @@ export async function fetchWithRetry(request, now = Date.now, pause = wait) {
 		response = await fetch(request);
 	} catch (error) {
 		left = secondsLeft();
-		if (!DROPPED.test(failureText(error)) || left < MIN_RETRY_SECONDS) throw error;
+		if (!DROPPED.test(typeof error === "string" ? error : String(error?.message ?? "")) || left < MIN_RETRY_SECONDS) throw error;
 		return fetch({ ...request, timeout: left });
 	}
 	if (response.status !== BUSY_STATUS) return response;
@@ -231,7 +231,12 @@ export function buildRequest(cfg, system, messages, { maxTokens = cfg.maxTokens,
  * @returns {string} 错误信息（最多 200 字）
  */
 export function errorMessage(body) {
-	if (PERSONAL) return "Upstream error (response omitted for privacy)";
+	if (PERSONAL) {
+		// Preserve only a fixed error classification for tool/vision compatibility, never raw text.
+		if (/tool|function|web.?search/i.test(body)) return "Upstream tool rejected";
+		if (/image|vision|multimodal/i.test(body)) return "Upstream image rejected";
+		return "Upstream error (response omitted for privacy)";
+	}
 	let message = body.trim();
 	try {
 		const json = JSON.parse(body);

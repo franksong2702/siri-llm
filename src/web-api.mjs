@@ -288,7 +288,8 @@ const ACTIONS = {
 	balance,
 	/** 清掉面板里保存的设置，改回用模块参数（自定义服务商没有模块参数可退，保留） */
 	reset: () => {
-		clearSettings({ keepCustom: true });
+		clearSettings({ keepCustom: !PERSONAL });
+		if (PERSONAL) clearPersonalSessions();
 		return buildView();
 	},
 	/** 清除累计次数、最近一次请求和测试结果 */

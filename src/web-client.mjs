@@ -21,6 +21,8 @@ export function client(boot) {
 	const app = document.getElementById("app");
 	const layer = document.getElementById("layer");
 	const tool = boot.app || "Surge";
+	// Do not retain the panel bearer token in the visible URL/history.
+	try { if (globalThis.location?.hostname === "siri-llm.invalid") globalThis.history.replaceState(null, "", globalThis.location.pathname); } catch {}
 	/** 面板之外的另一份配置：Surge 的模块参数、Loon 的插件参数、Stash 的覆写参数；Quantumult X 和 Shadowrocket 没有，退回内置默认值 */
 	const source = {
 		Surge: { name: "模块参数", reset: "改用 Surge 模块参数里填的值" },
@@ -1014,7 +1016,7 @@ export function client(boot) {
 	}
 
 	async function clearStats() {
-		if (!(await ask("清除统计", "清除累计次数、请求记录、最近一次请求和测试结果？", { confirm: "清除" }))) return;
+		if (!(await ask("清除统计", "清除累计次数、请求记录、最近一次请求和测试结果？" + (view.limits.custom === 0 ? "\n同时清除本地对话缓存。" : ""), { confirm: "清除" }))) return;
 		const result = await api("clear-stats");
 		if (!result.ok) return toast(result.error, "bad");
 		ui.testResult = null;
