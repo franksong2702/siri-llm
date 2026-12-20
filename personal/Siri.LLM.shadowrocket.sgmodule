@@ -1,0 +1,16 @@
+#!name=Siri LLM Personal
+#!desc=OpenAI only; all Siri features. Encrypted local settings at gw.cowboyblues.space.
+#!author=baby
+#!system=ios
+#!category=AI
+#!version=1.7.0-personal.4
+#!date=2026-12-17
+
+[Script]
+SiriLLM.request = type=http-request,pattern=^https:\/\/prod-yabuli\.qianwen\.com\/v1\/sessions\/(?:[\w-]+\/)?responses(?:\?.*)?$,script-path=https://raw.githubusercontent.com/franksong2702/siri-llm/c2ba891ed040593b246e271a0810cc48c20a4a97/personal/dist/SiriLLM.request.js,requires-body=true,max-size=4194304,timeout=120,engine=webview
+SiriLLM.account = type=http-request,pattern=^https:\/\/oauth2-open\.qianwen\.com\/gateway\/oauth2\/me(?:\?.*)?$,script-path=https://raw.githubusercontent.com/franksong2702/siri-llm/c2ba891ed040593b246e271a0810cc48c20a4a97/personal/dist/SiriLLM.account.js,timeout=30,engine=webview
+SiriLLM.image = type=http-request,pattern=^https:\/\/yabuli-sh-prod\.oss-cn-shanghai\.aliyuncs\.com\/yabuli\/image-generation\/prod\/final\/siri-llm\/[0-9a-f]+\.(?:png|jpg|webp)(?:\?.*)?$,script-path=https://raw.githubusercontent.com/franksong2702/siri-llm/c2ba891ed040593b246e271a0810cc48c20a4a97/personal/dist/SiriLLM.image.js,binary-body-mode=1,timeout=30,engine=webview
+SiriLLM.web = type=http-request,pattern=^https:\/\/(?:oauth2-open\.qianwen\.com\/gateway\/oauth\/banned(?:\?.*)?|gw\.cowboyblues\.space\/siri-llm\/.*)$,script-path=https://raw.githubusercontent.com/franksong2702/siri-llm/c2ba891ed040593b246e271a0810cc48c20a4a97/personal/dist/SiriLLM.web.js,requires-body=true,max-size=262144,timeout=70,engine=webview
+
+[MITM]
+hostname = %APPEND% prod-yabuli.qianwen.com, oauth2-open.qianwen.com, yabuli-sh-prod.oss-cn-shanghai.aliyuncs.com, gw.cowboyblues.space
