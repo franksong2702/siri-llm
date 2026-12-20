@@ -6,7 +6,7 @@ const cryptoAdapter=fileURLToPath(new URL("./panel-script-crypto.mjs",import.met
 export const personalOptions = {
  ...options, outdir: "personal/dist",
  entryPoints: Object.fromEntries(Object.entries(entryPoints).filter(([name]) => name !== "SiriLLM.panel")),
- define: { ...define, __SIRI_LLM_PERSONAL__: "true", __SIRI_LLM_VERSION__: JSON.stringify("1.7.0-personal.3") },
+ define: { ...define, __SIRI_LLM_PERSONAL__: "true", __SIRI_LLM_VERSION__: JSON.stringify("1.7.0-personal.4") },
  plugins: [{ name: "personal-native-adapter", setup(build) {
   build.onResolve({filter:/^\.\/deps\.mjs$/},()=>({path:adapter}));
   build.onResolve({filter:/^\.\/panel-script-crypto\.mjs$/},()=>({path:cryptoAdapter}));

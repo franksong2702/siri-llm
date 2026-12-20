@@ -42,11 +42,16 @@ export function personalPanelRequest(headers, expectedOrigin = PANEL_ORIGIN) {
 }
 
 /** Native Apple extension requests, not browser-initiated calls. The UA is not cryptographic authentication. */
-export function personalSiriRequest(request) {
+export function personalSiriRejection(request) {
   const get = name => String(Object.entries(request?.headers || {}).find(([k]) => k.toLowerCase() === name)?.[1] ?? "");
-  return request?.method === "POST"
-    && /^https:\/\/prod-yabuli\.qianwen\.com\/v1\/sessions\/(?:[\w-]+\/)?responses(?:\?.*)?$/.test(request.url || "")
-    && /^(?:Siri|WritingTools|VisualIntelligence)\b/i.test(get("user-agent"))
-    && !get("origin") && !get("referer")
-    && !get("sec-fetch-site") && !get("sec-fetch-mode");
+  if(request?.method !== "POST") return "method-rejected";
+  if(!/^https:\/\/prod-yabuli\.qianwen\.com\/v1\/sessions\/(?:[\w-]+\/)?responses(?:\?.*)?$/.test(request.url || "")) return "path-rejected";
+  const ua=get("user-agent");
+  if(!ua) return "ua-missing";
+  if(!/^(?:Siri|WritingTools|VisualIntelligence)\b/i.test(ua)) return "ua-rejected";
+  if(get("origin")) return "origin-rejected";
+  if(get("referer")) return "referer-rejected";
+  if(get("sec-fetch-site") || get("sec-fetch-mode")) return "fetch-header-rejected";
+  return "";
 }
+export function personalSiriRequest(request) { return personalSiriRejection(request)===""; }

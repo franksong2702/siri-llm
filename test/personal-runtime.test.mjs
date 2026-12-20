@@ -139,7 +139,26 @@ test("personal diagnostic is credential-free and works without SubtleCrypto or e
  const env=createShadowrocket();
  const diag=await run(env,"web",{url:ORIGIN+"/siri-llm/diagnostics",method:"GET"});
  assert.equal(diag.status,200);assert.match(diag.body,/Secure random: YES; SubtleCrypto: NO; TextEncoder: NO/);
- assert.match(diag.body,/1\.7\.0-personal\.3/);
+ assert.match(diag.body,/1\.7\.0-personal\.4/);
  const bad=await run(env,"web",{url:ENTRY,method:"GET",crypto:null});
  assert.equal(bad.status,503);assert.match(bad.body,/P03-RANDOM/);assert.match(bad.headers["Content-Type"],/text\/html/);
+});
+
+test("personal Siri diagnostics record entry, rejection, success and response with no raw input or credentials",async t=>{
+ const up=await startUpstream((_,res)=>reply(res,textReply("test answer")));t.after(()=>up.close());
+ const env=setup(up),secret="private prompt not recorded";
+ await run(env,"request",{body:ask(secret),headers:{"User-Agent":"UnexpectedClient",Authorization:"Bearer private-value"}});
+ await run(env,"request",{body:ask(secret),headers:{"User-Agent":AGENTS.chat,Origin:"https://evil.test"}});
+ await run(env,"request",{body:{secret},headers:{"User-Agent":AGENTS.chat}});
+ await run(env,"request",{body:ask(secret),headers:{"User-Agent":AGENTS.chat}});
+ const raw=env.store.get("SiriLLMPersonalDiagnosticsV1"),events=JSON.parse(raw),codes=events.map(x=>x.code);
+ for(const c of ["received","ua-rejected","origin-rejected","body-rejected","guard-passed","body-parsed","model-start","model-ok","response-ready"])assert.ok(codes.includes(c),c);
+ assert.ok(!raw.includes(secret));assert.ok(!raw.includes("private-value"));assert.ok(!raw.includes(KEY));assert.ok(!raw.includes("UnexpectedClient"));
+ assert.ok(events.every(e=>Object.keys(e).sort().join(",")==="code,t"));
+ assert.equal(up.requests.length,1);
+ const launch=await run(env,"web",{url:ENTRY,method:"GET"});await run(env,"web",{url:launch.headers.Location,method:"GET"});
+ const channel=JSON.parse(env.store.get(CHANNEL));const cipher=createPanelCipher(channel.secret,channel.token);
+ const post=async action=>{const envelope=await cipher.seal("request",action,{});const r=await run(env,"web",{url:ORIGIN+"/siri-llm/api/"+action,headers:{Origin:ORIGIN,"X-Siri-Token":channel.token},body:envelope});return cipher.open("response",action,JSON.parse(r.body),envelope.iv);};
+ const state=await post("state");assert.ok(state.diagnostics.some(e=>e.code==="ua-rejected"));assert.equal(state.stats.total,1);
+ const cleared=await post("clear-stats");assert.equal(cleared.diagnostics.length,0);
 });

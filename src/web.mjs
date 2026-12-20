@@ -40,7 +40,7 @@ const newNonce = () => randomToken(16);
 const plainPage = (status, title, detail) => respond(status, { "Content-Type":"text/html; charset=utf-8", "Cache-Control":"no-store", "Content-Security-Policy":"default-src 'none'; frame-ancestors 'none'; base-uri 'none'", "Referrer-Policy":"no-referrer" }, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Siri LLM Personal</title><h1>${title}</h1><p>${detail}</p>`);
 function personalDiagnostic(){
  const yes=x=>x?"YES":"NO";
- return plainPage(200,"Siri LLM Personal 1.7.0-personal.3","Local script reached. Secure random: "+yes(typeof globalThis.crypto?.getRandomValues==="function")+"; SubtleCrypto: "+yes(!!globalThis.crypto?.subtle)+"; TextEncoder: "+yes(typeof globalThis.TextEncoder==="function")+"; Script AES-GCM: bundled. No credentials collected.");
+ return plainPage(200,"Siri LLM Personal 1.7.0-personal.4","Local script reached. Secure random: "+yes(typeof globalThis.crypto?.getRandomValues==="function")+"; SubtleCrypto: "+yes(!!globalThis.crypto?.subtle)+"; TextEncoder: "+yes(typeof globalThis.TextEncoder==="function")+"; Script AES-GCM: bundled. No credentials collected.");
 }
 
 // 在 iOS 设置里点「反馈与申诉」：直接跳到带令牌的面板地址（不缓存，旧令牌不会被浏览器记住）

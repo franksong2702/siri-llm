@@ -1,4 +1,5 @@
-import { PERSONAL, safeError, personalSiriRequest } from "./personal-policy.mjs";
+import { PERSONAL, safeError, personalSiriRejection } from "./personal-policy.mjs";
+import { recordPersonalDiagnostic as diagnostic } from "./personal-diagnostics.mjs";
 import { secondsLeft } from "./budget.mjs";
 import { BLANK_REFINEMENTS, composeSystem, splitCompose } from "./compose.mjs";
 import { resolveConfig } from "./config.mjs";
@@ -212,6 +213,8 @@ function buildBody({ mode, feature, contentKey, outcome, messages, continueUrl, 
  */
 export async function run() {
 	let finished = false;
+	let stage="entry";
+	if(PERSONAL) diagnostic("received");
 	const finish = payload => {
 		if (finished) return;
 		finished = true;
@@ -220,26 +223,39 @@ export async function run() {
 	try {
 		const args = loadArgs();
 		setLogLevel(args.LogLevel);
-		if (PERSONAL && !personalSiriRequest(globalThis.$request)) return finish({ response: { status: 403, headers: { "Content-Type": "text/plain", "Cache-Control": "no-store" }, body: "Only native Siri extension requests are accepted" } });
+		if(PERSONAL){
+			stage="guard";
+			const rejection=personalSiriRejection(globalThis.$request);
+			if(rejection){diagnostic(rejection);return finish({response:{status:403,headers:{"Content-Type":"text/plain","Cache-Control":"no-store"},body:"Only native Siri extension requests are accepted"}});}
+			diagnostic("guard-passed");stage="body";
+		}
 		const request = readRequest(globalThis.$request?.body, globalThis.$request?.headers);
 		if (!request) {
-			if (PERSONAL) return finish({ response: { status: 400, headers: { "Content-Type": "text/plain" }, body: "Unsupported Siri request; not forwarded" } });
+			if (PERSONAL) { diagnostic("body-rejected"); return finish({ response: { status: 400, headers: { "Content-Type": "text/plain" }, body: "Unsupported Siri request; not forwarded" } }); }
 			log.warn("请求体不是预期的 Siri 格式，已原样放行");
 			notifyPassThrough("请求格式看不懂，已交给千问", lines("这条请求不是预期的 Siri 对话，没有用你的模型。", "把日志等级调到 DEBUG 再问一次，日志里会有请求的结构。"));
 			return finish({});
 		}
 
+		if(PERSONAL) diagnostic("body-parsed");
 		const { mode, contentKey, feature } = request;
 		if (!isEnabled(args, feature)) {
 			log.info(`${FEATURE_NAMES[feature]}已在设置里关闭，原样放行`);
+			if(PERSONAL) diagnostic("feature-disabled");
 			recordPass(feature);
 			return finish({});
 		}
+		stage="session";
+		if(PERSONAL) diagnostic("session-start");
 		const { session, messages } = openSession(globalThis.$request?.url, request.messages);
 		const cfg = resolveConfig(args);
 		const started = Date.now();
+		stage="model";
+		if(PERSONAL) diagnostic(cfg.ok?"model-start":"config-rejected");
 		const outcome = cfg.ok ? await (mode === "compose" ? compose : feature === "vision" ? see : converse)(cfg, messages, started) : { ok: false, kind: "text", text: lines("还没配置好", `原因：${cfg.error}`, `处理：${FIX_HINT}`), error: cfg.error };
 		const ms = Date.now() - started;
+		if(PERSONAL && cfg.ok) diagnostic(outcome.ok?"model-ok":"model-failed");
+		stage="response";
 		recordRequest({ ok: outcome.ok, kind: outcome.kind, feature, provider: cfg.provider, label: cfg.label, model: cfg.model, ms, chars: outcome.text.length, error: outcome.error });
 		log.info(`${outcome.kind === "image" ? "绘图" : ACTION[feature]} ${cfg.label ?? "-"} ${cfg.model ?? "-"} ${outcome.ok ? "成功" : `失败：${outcome.error}`} · ${ms} 毫秒 · ${outcome.text.length} 字`);
 
@@ -251,11 +267,12 @@ export async function run() {
 
 		const continueUrl = cfg.site || FALLBACK_SITE;
 		const body = buildBody({ mode, feature, contentKey, outcome, messages, continueUrl, session });
+		if(PERSONAL) diagnostic("response-ready");
 		finish({ response: { status: 200, headers: SSE_HEADERS, body } });
 	} catch (error) {
 		log.error(reasonOf(error));
 		// 已经交出响应之后才出的错，请求并没有放行，不用通知
-		if (PERSONAL) return finish({ response: { status: 502, headers: { "Content-Type": "text/plain" }, body: "Personal Siri request failed; not forwarded" } });
+		if (PERSONAL) { diagnostic("exception-"+stage); return finish({ response: { status: 502, headers: { "Content-Type": "text/plain" }, body: "Personal Siri request failed; not forwarded" } }); }
 		if (!finished) notifyPassThrough("脚本出错，请求已交给千问", lines(`原因：${safeReason(error)}`, `详细情况看 ${APP} 的日志。`));
 		finish({});
 	}

@@ -1,4 +1,5 @@
 import { PERSONAL, allowedSetting, personalArgs } from "./personal-policy.mjs";
+import { readPersonalDiagnostics } from "./personal-diagnostics.mjs";
 import { describeAccount } from "./account.mjs";
 import { ARGUMENTS } from "./arguments.mjs";
 import { cachedBalance, getBalance, supportsBalance } from "./balance.mjs";
@@ -147,6 +148,7 @@ export function buildView() {
 		features,
 		stats,
 		history: records.map(describeEntry),
+		...(PERSONAL && {diagnostics:readPersonalDiagnostics()}),
 		config: summarize(cfg, resolveImageConfig(args)),
 		status: {
 			test: test ? describeTest(test) : "",

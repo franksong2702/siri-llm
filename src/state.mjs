@@ -1,4 +1,5 @@
 import { PERSONAL } from "./personal-policy.mjs";
+import { clearPersonalDiagnostics } from "./personal-diagnostics.mjs";
 import { Storage } from "./deps.mjs";
 import { APP } from "./platform.mjs";
 
@@ -75,6 +76,7 @@ export function recordTest({ ok, ms, provider, model, error }) {
 
 /** 清除累计次数、放行次数、请求记录、最近一次请求和测试结果（余额缓存和已生成的图片不动） */
 export function resetStats() {
+	if(PERSONAL) clearPersonalDiagnostics();
 	patchState({ ok: 0, fail: 0, passed: 0, last: undefined, test: undefined, history: undefined });
 }
 

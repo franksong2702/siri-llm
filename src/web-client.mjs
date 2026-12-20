@@ -430,11 +430,14 @@ export function client(boot, cipherFactory) {
 		);
 	};
 
+	const diagnosticNames={received:"已进入拦截脚本","method-rejected":"HTTP 方法不匹配","path-rejected":"请求路径不匹配","ua-missing":"缺少客户端标识","ua-rejected":"客户端标识不匹配","origin-rejected":"存在 Origin 请求头","referer-rejected":"存在 Referer 请求头","fetch-header-rejected":"存在浏览器 Fetch 请求头","guard-passed":"安全校验通过","body-rejected":"请求体无法识别","body-parsed":"请求体解析成功","feature-disabled":"接管开关关闭","session-start":"开始处理会话","config-rejected":"模型配置不完整","model-start":"开始调用模型","model-ok":"模型调用成功","model-failed":"模型调用失败","response-ready":"已构造 Siri 响应","exception-entry":"入口异常","exception-guard":"安全校验异常","exception-body":"解析异常","exception-session":"会话异常","exception-model":"模型阶段异常","exception-response":"响应构造异常"};
+	const diagnosticRows=()=>!Array.isArray(view.diagnostics)?null:h("div",{},h("p",{class:"eyebrow"},"请求诊断（最近一小时，最多 48 条）"),view.diagnostics.length?list(view.diagnostics.map(e=>h("div",{class:"row log"},grow(h("p",{class:"l1"},diagnosticNames[e.code]||"未知阶段"),h("p",{class:"l2"},new Date(e.t).toLocaleTimeString("zh-CN",{hour12:false})+SEP+e.code))))):h("p",{class:"foot"},"尚未收到拦截脚本的请求。诊断不记录密钥、对话或请求头内容。"));
 	const historyCard = () => {
 		const items = view.history.slice(0, 8);
 		return card(
-			{ title: "最近请求", hint: items.length ? "最近 " + items.length + " 条" : "", action: items.length ? linkButton("清除", clearStats) : null },
+			{ title: "最近请求", hint: items.length ? "最近 " + items.length + " 条" : "", action: items.length || view.diagnostics?.length ? linkButton("清除", clearStats) : null },
 			items.length ? list(items.map(logRow)) : h("div", { class: "empty" }, h("p", { class: "t" }, "还没有请求"), h("p", {}, "用 Siri、写作工具或视觉智能问一次，这里就会有记录。")),
+			diagnosticRows(),
 		);
 	};
 
@@ -976,7 +979,7 @@ export function client(boot, cipherFactory) {
 
 	/** 把接口返回的运行信息放进 view，并重画受影响的卡片（不动设置项，不打断正在输入的内容） */
 	function applyRuntime(result) {
-		Object.assign(view, { status: result.status, config: result.config, stats: result.stats, history: result.history });
+		Object.assign(view, { status: result.status, config: result.config, stats: result.stats, history: result.history, diagnostics:result.diagnostics });
 		for (const id of ["hero", "stats", "takeover", "history"]) renderOne(id);
 		chrome.header.replaceChildren(...headerKids());
 	}
