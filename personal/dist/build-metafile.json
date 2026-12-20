@@ -1,0 +1,1379 @@
+{
+  "inputs": {
+    "src/personal-policy.mjs": {
+      "bytes": 3771,
+      "imports": [],
+      "format": "esm"
+    },
+    "personal/deps.mjs": {
+      "bytes": 2387,
+      "imports": [
+        {
+          "path": "src/personal-policy.mjs",
+          "kind": "import-statement",
+          "original": "../src/personal-policy.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/personal-diagnostics.mjs": {
+      "bytes": 1360,
+      "imports": [
+        {
+          "path": "src/personal-policy.mjs",
+          "kind": "import-statement",
+          "original": "./personal-policy.mjs"
+        },
+        {
+          "path": "personal/deps.mjs",
+          "kind": "import-statement",
+          "original": "./deps.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/budget.mjs": {
+      "bytes": 544,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/compose.mjs": {
+      "bytes": 4998,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/urls.mjs": {
+      "bytes": 2894,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/custom.mjs": {
+      "bytes": 14263,
+      "imports": [
+        {
+          "path": "src/urls.mjs",
+          "kind": "import-statement",
+          "original": "./urls.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/vision.mjs": {
+      "bytes": 2793,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/providers.mjs": {
+      "bytes": 6633,
+      "imports": [
+        {
+          "path": "src/custom.mjs",
+          "kind": "import-statement",
+          "original": "./custom.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/config.mjs": {
+      "bytes": 14071,
+      "imports": [
+        {
+          "path": "src/personal-policy.mjs",
+          "kind": "import-statement",
+          "original": "./personal-policy.mjs"
+        },
+        {
+          "path": "src/compose.mjs",
+          "kind": "import-statement",
+          "original": "./compose.mjs"
+        },
+        {
+          "path": "src/custom.mjs",
+          "kind": "import-statement",
+          "original": "./custom.mjs"
+        },
+        {
+          "path": "src/vision.mjs",
+          "kind": "import-statement",
+          "original": "./vision.mjs"
+        },
+        {
+          "path": "src/providers.mjs",
+          "kind": "import-statement",
+          "original": "./providers.mjs"
+        },
+        {
+          "path": "src/urls.mjs",
+          "kind": "import-statement",
+          "original": "./urls.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/features.mjs": {
+      "bytes": 4444,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/headers.mjs": {
+      "bytes": 424,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/bytes.mjs": {
+      "bytes": 5480,
+      "imports": [
+        {
+          "path": "src/personal-policy.mjs",
+          "kind": "import-statement",
+          "original": "./personal-policy.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/constants.mjs": {
+      "bytes": 2000,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/forward.mjs": {
+      "bytes": 1256,
+      "imports": [
+        {
+          "path": "personal/deps.mjs",
+          "kind": "import-statement",
+          "original": "./deps.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/log.mjs": {
+      "bytes": 2311,
+      "imports": [
+        {
+          "path": "src/personal-policy.mjs",
+          "kind": "import-statement",
+          "original": "./personal-policy.mjs"
+        },
+        {
+          "path": "personal/deps.mjs",
+          "kind": "import-statement",
+          "original": "./deps.mjs"
+        },
+        {
+          "path": "src/forward.mjs",
+          "kind": "import-statement",
+          "original": "./forward.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/now.mjs": {
+      "bytes": 3125,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/llm.mjs": {
+      "bytes": 25393,
+      "imports": [
+        {
+          "path": "src/personal-policy.mjs",
+          "kind": "import-statement",
+          "original": "./personal-policy.mjs"
+        },
+        {
+          "path": "src/constants.mjs",
+          "kind": "import-statement",
+          "original": "./constants.mjs"
+        },
+        {
+          "path": "personal/deps.mjs",
+          "kind": "import-statement",
+          "original": "./deps.mjs"
+        },
+        {
+          "path": "src/headers.mjs",
+          "kind": "import-statement",
+          "original": "./headers.mjs"
+        },
+        {
+          "path": "src/log.mjs",
+          "kind": "import-statement",
+          "original": "./log.mjs"
+        },
+        {
+          "path": "src/now.mjs",
+          "kind": "import-statement",
+          "original": "./now.mjs"
+        },
+        {
+          "path": "src/urls.mjs",
+          "kind": "import-statement",
+          "original": "./urls.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/platform.mjs": {
+      "bytes": 979,
+      "imports": [
+        {
+          "path": "personal/deps.mjs",
+          "kind": "import-statement",
+          "original": "./deps.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/state.mjs": {
+      "bytes": 6475,
+      "imports": [
+        {
+          "path": "src/personal-policy.mjs",
+          "kind": "import-statement",
+          "original": "./personal-policy.mjs"
+        },
+        {
+          "path": "src/personal-diagnostics.mjs",
+          "kind": "import-statement",
+          "original": "./personal-diagnostics.mjs"
+        },
+        {
+          "path": "personal/deps.mjs",
+          "kind": "import-statement",
+          "original": "./deps.mjs"
+        },
+        {
+          "path": "src/platform.mjs",
+          "kind": "import-statement",
+          "original": "./platform.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/image.mjs": {
+      "bytes": 13230,
+      "imports": [
+        {
+          "path": "src/budget.mjs",
+          "kind": "import-statement",
+          "original": "./budget.mjs"
+        },
+        {
+          "path": "src/bytes.mjs",
+          "kind": "import-statement",
+          "original": "./bytes.mjs"
+        },
+        {
+          "path": "src/constants.mjs",
+          "kind": "import-statement",
+          "original": "./constants.mjs"
+        },
+        {
+          "path": "src/headers.mjs",
+          "kind": "import-statement",
+          "original": "./headers.mjs"
+        },
+        {
+          "path": "src/llm.mjs",
+          "kind": "import-statement",
+          "original": "./llm.mjs"
+        },
+        {
+          "path": "src/state.mjs",
+          "kind": "import-statement",
+          "original": "./state.mjs"
+        },
+        {
+          "path": "src/urls.mjs",
+          "kind": "import-statement",
+          "original": "./urls.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/notify.mjs": {
+      "bytes": 780,
+      "imports": [
+        {
+          "path": "src/log.mjs",
+          "kind": "import-statement",
+          "original": "./log.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/siri.mjs": {
+      "bytes": 21519,
+      "imports": [
+        {
+          "path": "src/bytes.mjs",
+          "kind": "import-statement",
+          "original": "./bytes.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/session.mjs": {
+      "bytes": 4643,
+      "imports": [
+        {
+          "path": "src/personal-policy.mjs",
+          "kind": "import-statement",
+          "original": "./personal-policy.mjs"
+        },
+        {
+          "path": "personal/deps.mjs",
+          "kind": "import-statement",
+          "original": "./deps.mjs"
+        },
+        {
+          "path": "src/log.mjs",
+          "kind": "import-statement",
+          "original": "./log.mjs"
+        },
+        {
+          "path": "src/siri.mjs",
+          "kind": "import-statement",
+          "original": "./siri.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/settings.mjs": {
+      "bytes": 3090,
+      "imports": [
+        {
+          "path": "src/personal-policy.mjs",
+          "kind": "import-statement",
+          "original": "./personal-policy.mjs"
+        },
+        {
+          "path": "src/config.mjs",
+          "kind": "import-statement",
+          "original": "./config.mjs"
+        },
+        {
+          "path": "src/custom.mjs",
+          "kind": "import-statement",
+          "original": "./custom.mjs"
+        },
+        {
+          "path": "personal/deps.mjs",
+          "kind": "import-statement",
+          "original": "./deps.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/main.mjs": {
+      "bytes": 17249,
+      "imports": [
+        {
+          "path": "src/personal-policy.mjs",
+          "kind": "import-statement",
+          "original": "./personal-policy.mjs"
+        },
+        {
+          "path": "src/personal-diagnostics.mjs",
+          "kind": "import-statement",
+          "original": "./personal-diagnostics.mjs"
+        },
+        {
+          "path": "src/budget.mjs",
+          "kind": "import-statement",
+          "original": "./budget.mjs"
+        },
+        {
+          "path": "src/compose.mjs",
+          "kind": "import-statement",
+          "original": "./compose.mjs"
+        },
+        {
+          "path": "src/config.mjs",
+          "kind": "import-statement",
+          "original": "./config.mjs"
+        },
+        {
+          "path": "src/features.mjs",
+          "kind": "import-statement",
+          "original": "./features.mjs"
+        },
+        {
+          "path": "src/headers.mjs",
+          "kind": "import-statement",
+          "original": "./headers.mjs"
+        },
+        {
+          "path": "src/image.mjs",
+          "kind": "import-statement",
+          "original": "./image.mjs"
+        },
+        {
+          "path": "src/llm.mjs",
+          "kind": "import-statement",
+          "original": "./llm.mjs"
+        },
+        {
+          "path": "src/log.mjs",
+          "kind": "import-statement",
+          "original": "./log.mjs"
+        },
+        {
+          "path": "src/notify.mjs",
+          "kind": "import-statement",
+          "original": "./notify.mjs"
+        },
+        {
+          "path": "src/platform.mjs",
+          "kind": "import-statement",
+          "original": "./platform.mjs"
+        },
+        {
+          "path": "src/session.mjs",
+          "kind": "import-statement",
+          "original": "./session.mjs"
+        },
+        {
+          "path": "src/settings.mjs",
+          "kind": "import-statement",
+          "original": "./settings.mjs"
+        },
+        {
+          "path": "src/siri.mjs",
+          "kind": "import-statement",
+          "original": "./siri.mjs"
+        },
+        {
+          "path": "src/state.mjs",
+          "kind": "import-statement",
+          "original": "./state.mjs"
+        },
+        {
+          "path": "src/vision.mjs",
+          "kind": "import-statement",
+          "original": "./vision.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/request.entry.mjs": {
+      "bytes": 42,
+      "imports": [
+        {
+          "path": "src/main.mjs",
+          "kind": "import-statement",
+          "original": "./main.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/balance.mjs": {
+      "bytes": 3984,
+      "imports": [
+        {
+          "path": "src/constants.mjs",
+          "kind": "import-statement",
+          "original": "./constants.mjs"
+        },
+        {
+          "path": "personal/deps.mjs",
+          "kind": "import-statement",
+          "original": "./deps.mjs"
+        },
+        {
+          "path": "src/llm.mjs",
+          "kind": "import-statement",
+          "original": "./llm.mjs"
+        },
+        {
+          "path": "src/log.mjs",
+          "kind": "import-statement",
+          "original": "./log.mjs"
+        },
+        {
+          "path": "src/state.mjs",
+          "kind": "import-statement",
+          "original": "./state.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/account.mjs": {
+      "bytes": 3343,
+      "imports": [
+        {
+          "path": "src/balance.mjs",
+          "kind": "import-statement",
+          "original": "./balance.mjs"
+        },
+        {
+          "path": "src/bytes.mjs",
+          "kind": "import-statement",
+          "original": "./bytes.mjs"
+        },
+        {
+          "path": "src/config.mjs",
+          "kind": "import-statement",
+          "original": "./config.mjs"
+        },
+        {
+          "path": "src/features.mjs",
+          "kind": "import-statement",
+          "original": "./features.mjs"
+        },
+        {
+          "path": "src/log.mjs",
+          "kind": "import-statement",
+          "original": "./log.mjs"
+        },
+        {
+          "path": "src/settings.mjs",
+          "kind": "import-statement",
+          "original": "./settings.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/account.entry.mjs": {
+      "bytes": 45,
+      "imports": [
+        {
+          "path": "src/account.mjs",
+          "kind": "import-statement",
+          "original": "./account.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/serve-image.mjs": {
+      "bytes": 1498,
+      "imports": [
+        {
+          "path": "src/personal-policy.mjs",
+          "kind": "import-statement",
+          "original": "./personal-policy.mjs"
+        },
+        {
+          "path": "src/bytes.mjs",
+          "kind": "import-statement",
+          "original": "./bytes.mjs"
+        },
+        {
+          "path": "src/log.mjs",
+          "kind": "import-statement",
+          "original": "./log.mjs"
+        },
+        {
+          "path": "src/settings.mjs",
+          "kind": "import-statement",
+          "original": "./settings.mjs"
+        },
+        {
+          "path": "src/state.mjs",
+          "kind": "import-statement",
+          "original": "./state.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/image.entry.mjs": {
+      "bytes": 49,
+      "imports": [
+        {
+          "path": "src/serve-image.mjs",
+          "kind": "import-statement",
+          "original": "./serve-image.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/arguments.mjs": {
+      "bytes": 5559,
+      "imports": [
+        {
+          "path": "src/config.mjs",
+          "kind": "import-statement",
+          "original": "./config.mjs"
+        },
+        {
+          "path": "src/providers.mjs",
+          "kind": "import-statement",
+          "original": "./providers.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/models.mjs": {
+      "bytes": 4036,
+      "imports": [
+        {
+          "path": "personal/deps.mjs",
+          "kind": "import-statement",
+          "original": "./deps.mjs"
+        },
+        {
+          "path": "src/headers.mjs",
+          "kind": "import-statement",
+          "original": "./headers.mjs"
+        },
+        {
+          "path": "src/llm.mjs",
+          "kind": "import-statement",
+          "original": "./llm.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/test-model.mjs": {
+      "bytes": 1340,
+      "imports": [
+        {
+          "path": "src/llm.mjs",
+          "kind": "import-statement",
+          "original": "./llm.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/panel.mjs": {
+      "bytes": 6213,
+      "imports": [
+        {
+          "path": "src/balance.mjs",
+          "kind": "import-statement",
+          "original": "./balance.mjs"
+        },
+        {
+          "path": "src/config.mjs",
+          "kind": "import-statement",
+          "original": "./config.mjs"
+        },
+        {
+          "path": "personal/deps.mjs",
+          "kind": "import-statement",
+          "original": "./deps.mjs"
+        },
+        {
+          "path": "src/log.mjs",
+          "kind": "import-statement",
+          "original": "./log.mjs"
+        },
+        {
+          "path": "src/settings.mjs",
+          "kind": "import-statement",
+          "original": "./settings.mjs"
+        },
+        {
+          "path": "src/state.mjs",
+          "kind": "import-statement",
+          "original": "./state.mjs"
+        },
+        {
+          "path": "src/test-model.mjs",
+          "kind": "import-statement",
+          "original": "./test-model.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/settings-rules.mjs": {
+      "bytes": 10296,
+      "imports": [
+        {
+          "path": "src/config.mjs",
+          "kind": "import-statement",
+          "original": "./config.mjs"
+        },
+        {
+          "path": "src/custom.mjs",
+          "kind": "import-statement",
+          "original": "./custom.mjs"
+        },
+        {
+          "path": "src/features.mjs",
+          "kind": "import-statement",
+          "original": "./features.mjs"
+        },
+        {
+          "path": "src/providers.mjs",
+          "kind": "import-statement",
+          "original": "./providers.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/web-api.mjs": {
+      "bytes": 15808,
+      "imports": [
+        {
+          "path": "src/personal-policy.mjs",
+          "kind": "import-statement",
+          "original": "./personal-policy.mjs"
+        },
+        {
+          "path": "src/personal-diagnostics.mjs",
+          "kind": "import-statement",
+          "original": "./personal-diagnostics.mjs"
+        },
+        {
+          "path": "src/account.mjs",
+          "kind": "import-statement",
+          "original": "./account.mjs"
+        },
+        {
+          "path": "src/arguments.mjs",
+          "kind": "import-statement",
+          "original": "./arguments.mjs"
+        },
+        {
+          "path": "src/balance.mjs",
+          "kind": "import-statement",
+          "original": "./balance.mjs"
+        },
+        {
+          "path": "src/bytes.mjs",
+          "kind": "import-statement",
+          "original": "./bytes.mjs"
+        },
+        {
+          "path": "src/compose.mjs",
+          "kind": "import-statement",
+          "original": "./compose.mjs"
+        },
+        {
+          "path": "src/config.mjs",
+          "kind": "import-statement",
+          "original": "./config.mjs"
+        },
+        {
+          "path": "src/constants.mjs",
+          "kind": "import-statement",
+          "original": "./constants.mjs"
+        },
+        {
+          "path": "src/custom.mjs",
+          "kind": "import-statement",
+          "original": "./custom.mjs"
+        },
+        {
+          "path": "src/features.mjs",
+          "kind": "import-statement",
+          "original": "./features.mjs"
+        },
+        {
+          "path": "src/image.mjs",
+          "kind": "import-statement",
+          "original": "./image.mjs"
+        },
+        {
+          "path": "src/llm.mjs",
+          "kind": "import-statement",
+          "original": "./llm.mjs"
+        },
+        {
+          "path": "src/models.mjs",
+          "kind": "import-statement",
+          "original": "./models.mjs"
+        },
+        {
+          "path": "src/panel.mjs",
+          "kind": "import-statement",
+          "original": "./panel.mjs"
+        },
+        {
+          "path": "src/providers.mjs",
+          "kind": "import-statement",
+          "original": "./providers.mjs"
+        },
+        {
+          "path": "src/settings.mjs",
+          "kind": "import-statement",
+          "original": "./settings.mjs"
+        },
+        {
+          "path": "src/settings-rules.mjs",
+          "kind": "import-statement",
+          "original": "./settings-rules.mjs"
+        },
+        {
+          "path": "src/state.mjs",
+          "kind": "import-statement",
+          "original": "./state.mjs"
+        },
+        {
+          "path": "src/test-model.mjs",
+          "kind": "import-statement",
+          "original": "./test-model.mjs"
+        },
+        {
+          "path": "src/vision.mjs",
+          "kind": "import-statement",
+          "original": "./vision.mjs"
+        },
+        {
+          "path": "src/session.mjs",
+          "kind": "import-statement",
+          "original": "./session.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/web-auth.mjs": {
+      "bytes": 4763,
+      "imports": [
+        {
+          "path": "src/personal-policy.mjs",
+          "kind": "import-statement",
+          "original": "./personal-policy.mjs"
+        },
+        {
+          "path": "personal/deps.mjs",
+          "kind": "import-statement",
+          "original": "./deps.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "personal/vendor/noble-ciphers/utils.ts": {
+      "bytes": 47120,
+      "imports": [],
+      "format": "esm"
+    },
+    "personal/vendor/noble-ciphers/_polyval.ts": {
+      "bytes": 13283,
+      "imports": [
+        {
+          "path": "personal/vendor/noble-ciphers/utils.ts",
+          "kind": "import-statement",
+          "original": "./utils.ts"
+        }
+      ],
+      "format": "esm"
+    },
+    "personal/vendor/noble-ciphers/aes.ts": {
+      "bytes": 83598,
+      "imports": [
+        {
+          "path": "personal/vendor/noble-ciphers/_polyval.ts",
+          "kind": "import-statement",
+          "original": "./_polyval.ts"
+        },
+        {
+          "path": "personal/vendor/noble-ciphers/utils.ts",
+          "kind": "import-statement",
+          "original": "./utils.ts"
+        }
+      ],
+      "format": "esm"
+    },
+    "personal/panel-script-crypto.mjs": {
+      "bytes": 2960,
+      "imports": [
+        {
+          "path": "personal/vendor/noble-ciphers/aes.ts",
+          "kind": "import-statement",
+          "original": "./vendor/noble-ciphers/aes.ts"
+        },
+        {
+          "path": "src/bytes.mjs",
+          "kind": "import-statement",
+          "original": "../src/bytes.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/panel-crypto.mjs": {
+      "bytes": 2099,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/web-client.mjs": {
+      "bytes": 61192,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/web-glass.mjs": {
+      "bytes": 2687,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/web-icon.mjs": {
+      "bytes": 21215,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/web-style.mjs": {
+      "bytes": 29856,
+      "imports": [],
+      "format": "esm"
+    },
+    "src/web-page.mjs": {
+      "bytes": 5080,
+      "imports": [
+        {
+          "path": "src/panel-crypto.mjs",
+          "kind": "import-statement",
+          "original": "./panel-crypto.mjs"
+        },
+        {
+          "path": "src/personal-policy.mjs",
+          "kind": "import-statement",
+          "original": "./personal-policy.mjs"
+        },
+        {
+          "path": "src/platform.mjs",
+          "kind": "import-statement",
+          "original": "./platform.mjs"
+        },
+        {
+          "path": "src/web-client.mjs",
+          "kind": "import-statement",
+          "original": "./web-client.mjs"
+        },
+        {
+          "path": "src/web-glass.mjs",
+          "kind": "import-statement",
+          "original": "./web-glass.mjs"
+        },
+        {
+          "path": "src/web-icon.mjs",
+          "kind": "import-statement",
+          "original": "./web-icon.mjs"
+        },
+        {
+          "path": "src/web-style.mjs",
+          "kind": "import-statement",
+          "original": "./web-style.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/web.mjs": {
+      "bytes": 8915,
+      "imports": [
+        {
+          "path": "src/personal-policy.mjs",
+          "kind": "import-statement",
+          "original": "./personal-policy.mjs"
+        },
+        {
+          "path": "src/constants.mjs",
+          "kind": "import-statement",
+          "original": "./constants.mjs"
+        },
+        {
+          "path": "src/log.mjs",
+          "kind": "import-statement",
+          "original": "./log.mjs"
+        },
+        {
+          "path": "src/headers.mjs",
+          "kind": "import-statement",
+          "original": "./headers.mjs"
+        },
+        {
+          "path": "src/settings.mjs",
+          "kind": "import-statement",
+          "original": "./settings.mjs"
+        },
+        {
+          "path": "src/web-api.mjs",
+          "kind": "import-statement",
+          "original": "./web-api.mjs"
+        },
+        {
+          "path": "src/web-auth.mjs",
+          "kind": "import-statement",
+          "original": "./web-auth.mjs"
+        },
+        {
+          "path": "personal/panel-script-crypto.mjs",
+          "kind": "import-statement",
+          "original": "./panel-script-crypto.mjs"
+        },
+        {
+          "path": "src/web-page.mjs",
+          "kind": "import-statement",
+          "original": "./web-page.mjs"
+        }
+      ],
+      "format": "esm"
+    },
+    "src/web.entry.mjs": {
+      "bytes": 41,
+      "imports": [
+        {
+          "path": "src/web.mjs",
+          "kind": "import-statement",
+          "original": "./web.mjs"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "personal/dist/SiriLLM.request.js": {
+      "imports": [],
+      "exports": [],
+      "entryPoint": "src/request.entry.mjs",
+      "inputs": {
+        "src/personal-policy.mjs": {
+          "bytesInOutput": 2048
+        },
+        "personal/deps.mjs": {
+          "bytesInOutput": 1108
+        },
+        "src/personal-diagnostics.mjs": {
+          "bytesInOutput": 810
+        },
+        "src/budget.mjs": {
+          "bytesInOutput": 54
+        },
+        "src/compose.mjs": {
+          "bytesInOutput": 3345
+        },
+        "src/urls.mjs": {
+          "bytesInOutput": 715
+        },
+        "src/custom.mjs": {
+          "bytesInOutput": 5978
+        },
+        "src/vision.mjs": {
+          "bytesInOutput": 2277
+        },
+        "src/providers.mjs": {
+          "bytesInOutput": 2060
+        },
+        "src/config.mjs": {
+          "bytesInOutput": 7627
+        },
+        "src/features.mjs": {
+          "bytesInOutput": 2392
+        },
+        "src/headers.mjs": {
+          "bytesInOutput": 99
+        },
+        "src/bytes.mjs": {
+          "bytesInOutput": 2109
+        },
+        "src/constants.mjs": {
+          "bytesInOutput": 625
+        },
+        "src/forward.mjs": {
+          "bytesInOutput": 592
+        },
+        "src/log.mjs": {
+          "bytesInOutput": 619
+        },
+        "src/now.mjs": {
+          "bytesInOutput": 1180
+        },
+        "src/llm.mjs": {
+          "bytesInOutput": 7941
+        },
+        "src/platform.mjs": {
+          "bytesInOutput": 737
+        },
+        "src/state.mjs": {
+          "bytesInOutput": 1274
+        },
+        "src/image.mjs": {
+          "bytesInOutput": 6355
+        },
+        "src/notify.mjs": {
+          "bytesInOutput": 192
+        },
+        "src/siri.mjs": {
+          "bytesInOutput": 8693
+        },
+        "src/session.mjs": {
+          "bytesInOutput": 1398
+        },
+        "src/settings.mjs": {
+          "bytesInOutput": 245
+        },
+        "src/main.mjs": {
+          "bytesInOutput": 6788
+        },
+        "src/request.entry.mjs": {
+          "bytesInOutput": 5
+        }
+      },
+      "bytes": 67291
+    },
+    "personal/dist/SiriLLM.account.js": {
+      "imports": [],
+      "exports": [],
+      "entryPoint": "src/account.entry.mjs",
+      "inputs": {
+        "src/constants.mjs": {
+          "bytesInOutput": 618
+        },
+        "src/personal-policy.mjs": {
+          "bytesInOutput": 1524
+        },
+        "personal/deps.mjs": {
+          "bytesInOutput": 1069
+        },
+        "src/forward.mjs": {
+          "bytesInOutput": 588
+        },
+        "src/log.mjs": {
+          "bytesInOutput": 605
+        },
+        "src/urls.mjs": {
+          "bytesInOutput": 658
+        },
+        "src/llm.mjs": {
+          "bytesInOutput": 14
+        },
+        "src/personal-diagnostics.mjs": {
+          "bytesInOutput": 16
+        },
+        "src/platform.mjs": {
+          "bytesInOutput": 737
+        },
+        "src/state.mjs": {
+          "bytesInOutput": 199
+        },
+        "src/balance.mjs": {
+          "bytesInOutput": 1224
+        },
+        "src/bytes.mjs": {
+          "bytesInOutput": 484
+        },
+        "src/compose.mjs": {
+          "bytesInOutput": 2461
+        },
+        "src/custom.mjs": {
+          "bytesInOutput": 5971
+        },
+        "src/vision.mjs": {
+          "bytesInOutput": 1594
+        },
+        "src/providers.mjs": {
+          "bytesInOutput": 2059
+        },
+        "src/config.mjs": {
+          "bytesInOutput": 7616
+        },
+        "src/features.mjs": {
+          "bytesInOutput": 2179
+        },
+        "src/settings.mjs": {
+          "bytesInOutput": 245
+        },
+        "src/account.mjs": {
+          "bytesInOutput": 1065
+        },
+        "src/account.entry.mjs": {
+          "bytesInOutput": 5
+        }
+      },
+      "bytes": 30956
+    },
+    "personal/dist/SiriLLM.image.js": {
+      "imports": [],
+      "exports": [],
+      "entryPoint": "src/image.entry.mjs",
+      "inputs": {
+        "src/personal-policy.mjs": {
+          "bytesInOutput": 1309
+        },
+        "src/bytes.mjs": {
+          "bytesInOutput": 475
+        },
+        "personal/deps.mjs": {
+          "bytesInOutput": 1069
+        },
+        "src/forward.mjs": {
+          "bytesInOutput": 582
+        },
+        "src/log.mjs": {
+          "bytesInOutput": 605
+        },
+        "src/compose.mjs": {
+          "bytesInOutput": 2460
+        },
+        "src/urls.mjs": {
+          "bytesInOutput": 191
+        },
+        "src/custom.mjs": {
+          "bytesInOutput": 1959
+        },
+        "src/vision.mjs": {
+          "bytesInOutput": 1594
+        },
+        "src/providers.mjs": {
+          "bytesInOutput": 1476
+        },
+        "src/config.mjs": {
+          "bytesInOutput": 820
+        },
+        "src/settings.mjs": {
+          "bytesInOutput": 243
+        },
+        "src/personal-diagnostics.mjs": {
+          "bytesInOutput": 16
+        },
+        "src/platform.mjs": {
+          "bytesInOutput": 737
+        },
+        "src/state.mjs": {
+          "bytesInOutput": 347
+        },
+        "src/serve-image.mjs": {
+          "bytesInOutput": 750
+        },
+        "src/image.entry.mjs": {
+          "bytesInOutput": 4
+        }
+      },
+      "bytes": 14662
+    },
+    "personal/dist/SiriLLM.web.js": {
+      "imports": [],
+      "exports": [],
+      "entryPoint": "src/web.entry.mjs",
+      "inputs": {
+        "src/personal-policy.mjs": {
+          "bytesInOutput": 1739
+        },
+        "src/constants.mjs": {
+          "bytesInOutput": 631
+        },
+        "personal/deps.mjs": {
+          "bytesInOutput": 1255
+        },
+        "src/forward.mjs": {
+          "bytesInOutput": 593
+        },
+        "src/log.mjs": {
+          "bytesInOutput": 628
+        },
+        "src/headers.mjs": {
+          "bytesInOutput": 99
+        },
+        "src/compose.mjs": {
+          "bytesInOutput": 2461
+        },
+        "src/urls.mjs": {
+          "bytesInOutput": 717
+        },
+        "src/custom.mjs": {
+          "bytesInOutput": 9671
+        },
+        "src/vision.mjs": {
+          "bytesInOutput": 1594
+        },
+        "src/providers.mjs": {
+          "bytesInOutput": 2061
+        },
+        "src/config.mjs": {
+          "bytesInOutput": 7747
+        },
+        "src/settings.mjs": {
+          "bytesInOutput": 778
+        },
+        "src/personal-diagnostics.mjs": {
+          "bytesInOutput": 746
+        },
+        "src/now.mjs": {
+          "bytesInOutput": 1180
+        },
+        "src/llm.mjs": {
+          "bytesInOutput": 7809
+        },
+        "src/platform.mjs": {
+          "bytesInOutput": 742
+        },
+        "src/state.mjs": {
+          "bytesInOutput": 809
+        },
+        "src/balance.mjs": {
+          "bytesInOutput": 1321
+        },
+        "src/bytes.mjs": {
+          "bytesInOutput": 1762
+        },
+        "src/features.mjs": {
+          "bytesInOutput": 2430
+        },
+        "src/account.mjs": {
+          "bytesInOutput": 348
+        },
+        "src/arguments.mjs": {
+          "bytesInOutput": 6556
+        },
+        "src/budget.mjs": {
+          "bytesInOutput": 55
+        },
+        "src/image.mjs": {
+          "bytesInOutput": 4508
+        },
+        "src/models.mjs": {
+          "bytesInOutput": 1265
+        },
+        "src/test-model.mjs": {
+          "bytesInOutput": 429
+        },
+        "src/panel.mjs": {
+          "bytesInOutput": 439
+        },
+        "src/settings-rules.mjs": {
+          "bytesInOutput": 5653
+        },
+        "src/siri.mjs": {
+          "bytesInOutput": 839
+        },
+        "src/session.mjs": {
+          "bytesInOutput": 74
+        },
+        "src/web-api.mjs": {
+          "bytesInOutput": 5262
+        },
+        "src/web-auth.mjs": {
+          "bytesInOutput": 1615
+        },
+        "personal/vendor/noble-ciphers/utils.ts": {
+          "bytesInOutput": 3172
+        },
+        "personal/vendor/noble-ciphers/_polyval.ts": {
+          "bytesInOutput": 1905
+        },
+        "personal/vendor/noble-ciphers/aes.ts": {
+          "bytesInOutput": 3683
+        },
+        "personal/panel-script-crypto.mjs": {
+          "bytesInOutput": 1817
+        },
+        "src/panel-crypto.mjs": {
+          "bytesInOutput": 1341
+        },
+        "src/web-client.mjs": {
+          "bytesInOutput": 42242
+        },
+        "src/web-glass.mjs": {
+          "bytesInOutput": 1436
+        },
+        "src/web-icon.mjs": {
+          "bytesInOutput": 21072
+        },
+        "src/web-style.mjs": {
+          "bytesInOutput": 28976
+        },
+        "src/web-page.mjs": {
+          "bytesInOutput": 2485
+        },
+        "src/web.mjs": {
+          "bytesInOutput": 4796
+        },
+        "src/web.entry.mjs": {
+          "bytesInOutput": 5
+        }
+      },
+      "bytes": 186771
+    }
+  }
+}
