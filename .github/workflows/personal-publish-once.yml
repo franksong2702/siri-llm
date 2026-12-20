@@ -8,7 +8,7 @@ concurrency: personal-candidate-diagnostics-20261220
 jobs:
   publish:
     if: >-
-      github.event.head_commit.message == 'ci: publish verified personal candidate once'
+      github.event.head_commit.message == 'ci: release verified diagnostics candidate'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
